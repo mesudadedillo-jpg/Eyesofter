@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="EyeSofter">
-  <rect width="512" height="512" rx="112" fill="#164E59"/>
-  <path d="M76 256c49-77 111-116 180-116s131 39 180 116c-49 77-111 116-180 116S125 333 76 256Z" fill="#EAF5F6"/>
-  <circle cx="256" cy="256" r="72" fill="#2FAE6B"/>
-  <circle cx="256" cy="256" r="35" fill="#164E59"/>
-  <circle cx="280" cy="232" r="15" fill="#FFFFFF" opacity=".9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">
+  <!-- Favicon de EYESOFTER: ojo simplificado dentro de una mira circular con líneas tipo circuito -->
+  <rect width="512" height="512" rx="112" fill="#0F2054"/>
+  <!-- Mira circular y sus cuatro marcas -->
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#7EA9E0" stroke-width="16"/>
+  <path d="M256 52V112M256 400V460M52 256H112M400 256H460" stroke="#7EA9E0" stroke-width="16" stroke-linecap="round"/>
+  <!-- Líneas tipo circuito -->
+  <path d="M360 132L404 88H452" fill="none" stroke="#C2DCFD" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="452" cy="88" r="18" fill="#C2DCFD"/>
+  <path d="M152 380L108 424H60" fill="none" stroke="#C2DCFD" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="424" r="18" fill="#C2DCFD"/>
+  <!-- Ojo -->
+  <path d="M112 256c40-62 88-94 144-94s104 32 144 94c-40 62-88 94-144 94s-104-32-144-94Z" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="60" fill="#004AAD"/>
+  <circle cx="256" cy="256" r="28" fill="#0F2054"/>
+  <circle cx="276" cy="236" r="12" fill="#FFFFFF"/>
 </svg>

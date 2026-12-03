@@ -72,7 +72,7 @@ public final class PantallaAdaptable extends Region {
         aviso.setManaged(false);
         aviso.setMouseTransparent(true);
         aviso.setOpacity(0);
-        aviso.setStyle("-fx-background-color: rgba(10,25,47,0.88); -fx-text-fill: white; -fx-font-size: 15px;"
+        aviso.setStyle("-fx-background-color: rgba(15,32,84,0.88); -fx-text-fill: white; -fx-font-size: 15px;"
                 + " -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 20;");
 
         getChildren().addAll(scroll, aviso);

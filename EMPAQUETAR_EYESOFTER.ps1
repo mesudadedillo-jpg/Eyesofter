@@ -88,7 +88,8 @@ if (Test-Path (Join-Path $salida 'EYESOFTER')) {
 # jdk.crypto.ec (HTTPS). Solo se agregan los que existan en este JDK.
 $deseados = @('java.base', 'java.desktop', 'java.logging', 'java.sql', 'java.net.http', 'java.naming',
               'java.xml', 'java.prefs', 'java.management', 'java.scripting', 'jdk.unsupported',
-              'jdk.crypto.ec', 'jdk.crypto.cryptoki', 'jdk.localedata', 'jdk.charsets', 'jdk.zipfs')
+              'jdk.crypto.ec', 'jdk.crypto.cryptoki', 'jdk.localedata', 'jdk.charsets', 'jdk.zipfs',
+              'jdk.httpserver')  # jdk.httpserver: recibe la respuesta de Google al iniciar sesion
 $disponibles = (& $java --list-modules) | ForEach-Object { ($_ -split '@')[0].Trim() }
 $modulos = @($deseados | Where-Object { $disponibles -contains $_ }) + @('javafx.controls', 'javafx.fxml')
 

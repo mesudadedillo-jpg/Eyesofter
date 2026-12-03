@@ -1,30 +1,69 @@
 package com.eyesofter.ui;
 
 import com.eyesofter.config.ConfiguracionUsuarios;
+import com.eyesofter.config.SesionPortal;
+import com.eyesofter.sincronizacion.GoogleEscritorio;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/** Gestiona el acceso del personal antes de habilitar los módulos clínicos. */
+import java.util.function.Supplier;
+
+/**
+ * Gestiona el acceso del personal antes de habilitar los módulos clínicos.
+ * <ul>
+ *   <li>Si el usuario escrito es un CORREO, se entra con la cuenta del portal (servidor de
+ *       EYESOFTER Suite → PostgreSQL), con respaldo sin internet ({@link SesionPortal}).</li>
+ *   <li>Si no lleva "@", es un usuario local del equipo (como antes).</li>
+ *   <li>"Iniciar sesión con Google" abre el navegador ({@link GoogleEscritorio}).</li>
+ * </ul>
+ * Todos los errores se muestran dentro de la tarjeta, sin ventanas emergentes.
+ */
 public class ControladorAcceso implements ControladorDeVista {
     @FXML private TextField txtUsuario;
     @FXML private PasswordField txtContrasena;
+    /** Código de la verificación en dos pasos; aparece solo cuando el servidor lo pide. */
+    @FXML private TextField txtCodigo;
     @FXML private Button btnAccesoInicial;
+    @FXML private Button btnIniciar;
+    @FXML private Button btnGoogle;
+    @FXML private ProgressIndicator progreso;
+    @FXML private VBox tarjeta;
+    /** Mensaje de error debajo de los campos (sustituye a la ventana emergente). */
+    @FXML private Label lblError;
+    @FXML private Label lblInfo;
     private Stage stage;
+    /**
+     * ID token de Google que espera el código de dos pasos. Así la persona no tiene que
+     * volver a elegir su cuenta de Google después de escribir el código.
+     */
+    private String idTokenPendiente;
 
     @FXML
     private void initialize() {
         boolean conservarAviso = ConfiguracionUsuarios.conservaCredencialesIniciales();
         btnAccesoInicial.setVisible(conservarAviso);
         btnAccesoInicial.setManaged(conservarAviso);
+        // Animaciones como en el portal: la tarjeta entra subiendo y aparece, y los botones responden al mouse.
+        Animaciones.entrada(tarjeta);
+        Animaciones.aplicarABotones(tarjeta);
+        // Si cambia la cuenta, el código y el token de Google anteriores ya no sirven.
+        txtUsuario.textProperty().addListener((o, a, n) -> { idTokenPendiente = null; ocultarCodigo(); });
+        // El aviso de error se quita en cuanto la persona vuelve a escribir.
+        txtUsuario.textProperty().addListener((o, a, n) -> ocultarError());
+        txtContrasena.textProperty().addListener((o, a, n) -> ocultarError());
+        txtCodigo.textProperty().addListener((o, a, n) -> ocultarError());
     }
 
     @Override
@@ -36,8 +75,21 @@ public class ControladorAcceso implements ControladorDeVista {
     private void iniciarSesion() {
         String usuario = txtUsuario.getText().trim();
         String contrasena = txtContrasena.getText();
+        // Google ya confirmó a la persona y solo falta el código de dos pasos.
+        if (idTokenPendiente != null && txtCodigo.isVisible()) {
+            String token = idTokenPendiente;
+            String codigo = txtCodigo.getText();
+            enSegundoPlano(() -> SesionPortal.iniciarConGoogle(token, codigo));
+            return;
+        }
         if (usuario.isBlank() || contrasena.isBlank()) {
-            mostrarError("Complete su nombre de usuario y contraseña.");
+            mostrarError("Escribe tu correo (o usuario local) y tu contraseña.");
+            return;
+        }
+        // Cuenta del portal (PostgreSQL, por medio del servidor).
+        if (SesionPortal.esCorreo(usuario)) {
+            String codigo = txtCodigo.isVisible() ? txtCodigo.getText() : null;
+            enSegundoPlano(() -> SesionPortal.iniciar(usuario, contrasena, codigo));
             return;
         }
         long bloqueo = ConfiguracionUsuarios.minutosBloqueo(usuario);
@@ -59,9 +111,109 @@ public class ControladorAcceso implements ControladorDeVista {
         if (inicial && !exigirCambioContrasenaInicial(usuario, contrasena)) return;
 
         // Se guarda el usuario que acaba de iniciar sesión
+        SesionPortal.cerrar();
         ConfiguracionUsuarios.setUsuarioSesionActual(usuario);
 
         Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
+    }
+
+    /**
+     * "Iniciar sesión con Google": abre el navegador, espera a que la persona elija su cuenta y
+     * manda el ID token al servidor. La ventana deja de estar "siempre encima" mientras tanto,
+     * porque si no el navegador quedaría escondido detrás del modo quiosco.
+     */
+    @FXML
+    private void iniciarConGoogle() {
+        ocultarError();
+        if (!GoogleEscritorio.configurado()) {
+            mostrarError("El inicio con Google aún no está configurado en este equipo. Entra con tu correo y contraseña.");
+            return;
+        }
+        mostrarInfo("Se abrió tu navegador. Elige tu cuenta de Google y vuelve aquí.");
+        boolean encima = stage != null && stage.isAlwaysOnTop();
+        if (stage != null) stage.setAlwaysOnTop(false);
+        enSegundoPlano(() -> {
+            try {
+                String token = GoogleEscritorio.obtenerIdToken();
+                SesionPortal.Resultado r = SesionPortal.iniciarConGoogle(token, null);
+                // Cuenta con verificación en dos pasos: se guarda el token para usarlo con el código.
+                if (r.requiereCodigo()) idTokenPendiente = token;
+                return r;
+            } catch (IllegalStateException e) {
+                return new SesionPortal.Resultado(false, e.getMessage(), "", null, false);
+            } finally {
+                Platform.runLater(() -> {
+                    if (stage != null) { stage.setAlwaysOnTop(encima); stage.toFront(); }
+                });
+            }
+        });
+    }
+
+    /**
+     * Hace el intento en otro hilo (la red puede tardar) y, al terminar, vuelve al hilo de
+     * JavaFX para mostrar el resultado. Mientras tanto los botones se desactivan.
+     */
+    private void enSegundoPlano(Supplier<SesionPortal.Resultado> intento) {
+        ocultarError();
+        ocupado(true);
+        Thread hilo = new Thread(() -> {
+            SesionPortal.Resultado r;
+            try { r = intento.get(); }
+            catch (Exception e) { r = new SesionPortal.Resultado(false, "No se pudo iniciar sesión: " + e.getMessage(), "", null, false); }
+            SesionPortal.Resultado fin = r;
+            Platform.runLater(() -> alTerminar(fin));
+        }, "inicio-sesion");
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void alTerminar(SesionPortal.Resultado r) {
+        ocupado(false);
+        if (r.exito()) {
+            idTokenPendiente = null;
+            ConfiguracionUsuarios.setUsuarioSesionActual(r.cuenta().correo());
+            Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
+            if (r.sinConexion()) Animaciones.aviso(stage, "Entraste sin conexión con la última cuenta usada en este equipo. "
+                    + "Los tamizajes se guardan y se envían cuando vuelva el internet.");
+            return;
+        }
+        ocultarInfo();
+        if (r.requiereCodigo()) {
+            // El servidor pide el código de la app autenticadora: aparece el campo y se enfoca.
+            txtCodigo.setVisible(true);
+            txtCodigo.setManaged(true);
+            if ("CODIGO_2FA_INVALIDO".equals(r.clave())) txtCodigo.clear();
+            Animaciones.aparecer(txtCodigo);
+            txtCodigo.requestFocus();
+            if ("REQUIERE_2FA".equals(r.clave())) { mostrarInfo(r.mensaje()); return; }
+        } else if (!"SIN_CONEXION".equals(r.clave())) {
+            txtContrasena.clear();
+        }
+        mostrarError(r.mensaje());
+    }
+
+    private void ocupado(boolean si) {
+        btnIniciar.setDisable(si);
+        btnGoogle.setDisable(si);
+        progreso.setVisible(si);
+    }
+
+    private void ocultarCodigo() {
+        if (txtCodigo == null) return;
+        txtCodigo.clear();
+        txtCodigo.setVisible(false);
+        txtCodigo.setManaged(false);
+    }
+
+    private void mostrarInfo(String mensaje) {
+        lblInfo.setText(mensaje);
+        lblInfo.setVisible(true);
+        lblInfo.setManaged(true);
+    }
+
+    private void ocultarInfo() {
+        lblInfo.setVisible(false);
+        lblInfo.setManaged(false);
     }
 
     private boolean exigirCambioContrasenaInicial(String usuario, String actual) {
@@ -161,9 +313,24 @@ public class ControladorAcceso implements ControladorDeVista {
         });
     }
 
+    /**
+     * Muestra el error en la misma pantalla: texto rojo bajo los campos, borde rojo en los
+     * campos y una pequeña sacudida de la tarjeta (como el portal web). Se borra al escribir.
+     */
     private void mostrarError(String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje, ButtonType.OK);
-        alerta.setHeaderText("No fue posible iniciar sesión");
-        alerta.showAndWait();
+        lblError.setText("⚠  " + mensaje);
+        lblError.setVisible(true);
+        lblError.setManaged(true);
+        for (javafx.scene.control.TextInputControl c : new javafx.scene.control.TextInputControl[]{txtUsuario, txtContrasena})
+            if (!c.getStyleClass().contains("campo-con-error")) c.getStyleClass().add("campo-con-error");
+        Animaciones.aparecer(lblError);
+        Animaciones.sacudir(tarjeta);
+    }
+
+    private void ocultarError() {
+        lblError.setVisible(false);
+        lblError.setManaged(false);
+        txtUsuario.getStyleClass().remove("campo-con-error");
+        txtContrasena.getStyleClass().remove("campo-con-error");
     }
 }

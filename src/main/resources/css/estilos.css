@@ -1,21 +1,24 @@
 /* ==========================================================================
    GUÍA DE ESTILO OFICIAL - EYESOFTER (CLÍNICA VISUAL Y GESTIÓN)
 
-   Misma identidad que la app móvil y el portal (theme/Theme.kt y eyesofter.css):
-     marino  #0A1A3F  títulos y texto        azul     #0B47A8  único botón relleno
-     marino7 #102A63  hover del azul         celeste  #9FC0F2  acentos
-     cel-200 #C9DCF8  hover de "fantasma"    cel-100  #E3EDFC  botón fantasma / chips
-     cel-050 #F3F7FE  fondos internos        fondo    #F6F8FC  "papel" de cada pantalla
-     texto 2 #545F79  texto secundario       borde    #E2E6EE  borde fino de tarjetas
-   Estilo "cuaderno de papel": tarjetas blancas con borde de 1 px, esquinas de 12 px,
-   botones y campos de 8 px, SIN sombras. Títulos y botones en Montserrat.
-   Si hay que cambiar un color, cámbialo aquí con la misma tabla.
+   Misma identidad que el portal web (EyesofterWeb/wwwroot/css/site.css, sección 2)
+   y la app móvil (composeApp/theme/Theme.kt). Si cambias un color, cámbialo en los tres.
+     marino   #0F2054  títulos y texto         marca    #004AAD  azul rey: botón principal
+     media    #023A85  hover del botón         viva     #1565D8  final del degradado
+     celeste  #7EA9E0  acentos (decorativo)    clara    #E3EDFC  botón "fantasma" y chips
+     clara-2  #C2DCFD  hover del fantasma      cel-050  #F2F7FF  fondos internos
+     fondo    #FFFFFF  fondo de las pantallas  texto 2  #4A5578  texto secundario
+     borde    #E0E9F5  borde de tarjetas       campo    #C7D7ED  borde de los campos
+   Semáforo (igual en los tres): verde #1F7A3A, amarillo #F2C94C (texto #3D3000), rojo #B42318.
+   Forma: tarjetas de 16 px con sombra azul suave, botones y campos de 10 px, botón principal
+   con degradado azul rey → azul vivo. Todo el texto en Montserrat.
+   El bloque "IDENTIDAD COMPARTIDA" del final manda sobre lo anterior.
    ========================================================================== */
 
 /* --- CONFIGURACIÓN GLOBAL --- */
 .root {
     -fx-font-family: "Segoe UI", "Inter", "Roboto", sans-serif;
-    -fx-background-color: #F6F8FC;
+    -fx-background-color: #FFFFFF;
     -fx-font-size: 16px;
 }
 
@@ -30,7 +33,7 @@
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 12px;
     -fx-border-radius: 12px;
-    -fx-border-color: rgba(18, 78, 91, 0.08);
+    -fx-border-color: rgba(0, 74, 173, 0.12);
     -fx-border-width: 1px;
     -fx-padding: 40px;
     /* Sombra difuminada muy elegante y sutil estilo dashboard moderno */
@@ -40,23 +43,23 @@
 .etiqueta-titulo {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0A1A3F; /* El Azul Teal corporativo de Eyesofter */
+    -fx-text-fill: #0F2054; /* El Azul Teal corporativo de Eyesofter */
 }
 
 .etiqueta-subtitulo {
     -fx-font-size: 15px;
-    -fx-text-fill: #545F79;
+    -fx-text-fill: #4A5578;
 }
 
 .subtitulo-seccion {
     -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
 }
 
 .etiqueta-instruccion {
     -fx-font-size: 20px;
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
     -fx-wrap-text: true;
 }
 
@@ -65,27 +68,26 @@
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #FFFFFF;
-    -fx-background-color: #0B47A8;
+    -fx-background-color: #004AAD;
     -fx-background-radius: 8px;
     -fx-padding: 10px 24px;
     -fx-cursor: hand;
-    -fx-transition: all 0.2s ease-in-out;
 }
 
 .pantalla-acceso {
     -fx-background-color: #E3EDFC;
 }
-.pantalla-registro-mision { -fx-background-color: #F6F8FC; }
+.pantalla-registro-mision { -fx-background-color: #FFFFFF; }
 
 .tarjeta-acceso {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 12px;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 12px;
 }
 
 .boton-enlace {
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
     -fx-background-color: transparent;
     -fx-underline: true;
     -fx-cursor: hand;
@@ -93,11 +95,11 @@
 
 /* Efecto Hover interactivo (Se aclara y eleva sutilmente) */
 .boton-primario:hover {
-    -fx-background-color: #0B47A8;
+    -fx-background-color: #004AAD;
 }
 
 .boton-primario:pressed {
-    -fx-background-color: #102A63;
+    -fx-background-color: #023A85;
     -fx-scale-x: 0.98;
     -fx-scale-y: 0.98;
 }
@@ -106,22 +108,22 @@
 .button { -fx-font-family: "Segoe UI", "Inter", sans-serif; -fx-font-size: 15px; -fx-font-weight: 700; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-padding: 9px 16px; -fx-cursor: hand; }
 .button:hover { }
 .button:pressed { -fx-translate-y: 0; -fx-scale-x: .98; -fx-scale-y: .98; }
-.ventana-emergente { -fx-background-color: #F6F8FC; }
-.dialog-pane { -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E2E6EE; -fx-border-radius: 12px; -fx-padding: 12px; -fx-min-width: 680px; -fx-pref-width: 760px; -fx-min-height: 390px; -fx-pref-height: 500px; }
+.ventana-emergente { -fx-background-color: #FFFFFF; }
+.dialog-pane { -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E0E9F5; -fx-border-radius: 12px; -fx-padding: 12px; -fx-min-width: 680px; -fx-pref-width: 760px; -fx-min-height: 390px; -fx-pref-height: 500px; }
 .dialog-pane > .header-panel { -fx-background-color: #E3EDFC; -fx-background-radius: 12px 12px 0 0; -fx-padding: 16px 18px; }
-.dialog-pane > .header-panel .label { -fx-text-fill: #0A1A3F; -fx-font-size: 17px; -fx-font-weight: 800; }
+.dialog-pane > .header-panel .label { -fx-text-fill: #0F2054; -fx-font-size: 17px; -fx-font-weight: 800; }
 .dialog-pane .content { -fx-padding: 16px 18px; }
 .dialog-pane .button-bar { -fx-padding: 10px 12px 4px; }
 .dialog-pane .button-bar .button { -fx-min-width: 112px; -fx-min-height: 44px; -fx-font-size: 16px; -fx-font-weight: 800; -fx-opacity: 1; }
-.dialog-pane .button { -fx-background-color: #E3EDFC; -fx-text-fill: #0A1A3F; -fx-border-color: #C9D1E0; }
-.dialog-pane .button:hover { -fx-background-color: #C9DCF8; }
-.dialog-pane .button:default { -fx-background-color: #0B47A8; -fx-text-fill: #FFFFFF; -fx-border-color: transparent; }
-.dialog-pane .text-field, .dialog-pane .password-field, .dialog-pane .text-area, .dialog-pane .combo-box, .dialog-pane .date-picker { -fx-background-color: #F3F7FE; -fx-border-color: #C9D1E0; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 9px 11px; -fx-text-fill: #0A1A3F; }
-.dialog-pane .text-field:focused, .dialog-pane .password-field:focused, .dialog-pane .text-area:focused, .dialog-pane .combo-box:focused, .dialog-pane .date-picker:focused { -fx-border-color: #0B47A8; -fx-border-width: 2px; }
-.dialog-pane .label { -fx-text-fill: #0A1A3F; -fx-font-size: 16px; -fx-font-weight: 600; }
-.dialog-pane .combo-box .list-cell, .dialog-pane .date-picker .cell { -fx-text-fill: #0A1A3F; -fx-background-color: #FFFFFF; }
-.dialog-pane .combo-box-popup .list-view { -fx-background-color: #FFFFFF; -fx-border-color: #C9D1E0; }
-.dialog-pane .combo-box-popup .list-cell:hover, .dialog-pane .date-picker .cell:hover { -fx-background-color: #C9DCF8; }
+.dialog-pane .button { -fx-background-color: #E3EDFC; -fx-text-fill: #0F2054; -fx-border-color: #C7D7ED; }
+.dialog-pane .button:hover { -fx-background-color: #C2DCFD; }
+.dialog-pane .button:default { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; -fx-border-color: transparent; }
+.dialog-pane .text-field, .dialog-pane .password-field, .dialog-pane .text-area, .dialog-pane .combo-box, .dialog-pane .date-picker { -fx-background-color: #F2F7FF; -fx-border-color: #C7D7ED; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-padding: 9px 11px; -fx-text-fill: #0F2054; }
+.dialog-pane .text-field:focused, .dialog-pane .password-field:focused, .dialog-pane .text-area:focused, .dialog-pane .combo-box:focused, .dialog-pane .date-picker:focused { -fx-border-color: #004AAD; -fx-border-width: 2px; }
+.dialog-pane .label { -fx-text-fill: #0F2054; -fx-font-size: 16px; -fx-font-weight: 600; }
+.dialog-pane .combo-box .list-cell, .dialog-pane .date-picker .cell { -fx-text-fill: #0F2054; -fx-background-color: #FFFFFF; }
+.dialog-pane .combo-box-popup .list-view { -fx-background-color: #FFFFFF; -fx-border-color: #C7D7ED; }
+.dialog-pane .combo-box-popup .list-cell:hover, .dialog-pane .date-picker .cell:hover { -fx-background-color: #C2DCFD; }
 
 /* --- CAMPOS DE ENTRADA (TextField, ComboBox, DatePicker) --- */
 .campo-texto {
@@ -129,15 +131,15 @@
     -fx-padding: 10px 14px;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
-    -fx-border-color: #C9D1E0;
+    -fx-border-color: #C7D7ED;
     -fx-border-width: 1.5px;
-    -fx-background-color: #F3F7FE;
-    -fx-text-fill: #0A1A3F;
+    -fx-background-color: #F2F7FF;
+    -fx-text-fill: #0F2054;
 }
 
 /* Efecto Focus interactivo (Borde teal luminoso) */
 .campo-texto:focused {
-    -fx-border-color: #0B47A8;
+    -fx-border-color: #004AAD;
     -fx-border-width: 2px;
     -fx-background-color: #FFFFFF;
 }
@@ -175,15 +177,15 @@
 /* --- TABLAS DE DATOS (Para vistas administrativas) --- */
 .table-view {
     -fx-background-color: transparent;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 8px;
     -fx-background-radius: 8px;
 }
 
 .table-view .column-header-background {
-    -fx-background-color: #F3F7FE;
+    -fx-background-color: #F2F7FF;
     -fx-background-radius: 10px 10px 0 0;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
     -fx-border-width: 0 0 1 0;
 }
 
@@ -193,16 +195,16 @@
 }
 
 .table-view .column-header .label {
-    -fx-text-fill: #545F79;
+    -fx-text-fill: #4A5578;
     -fx-font-weight: bold;
     -fx-font-size: 14px;
 }
 
 .table-cell {
     -fx-padding: 12px;
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
     -fx-font-size: 14px;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
 }
 
 /* --- COMPONENTES DE LAS VISTAS CLÍNICAS NUEVAS --- */
@@ -212,21 +214,20 @@
 
 .barra-encabezado {
     -fx-padding: 0 0 14px 0;
-    -fx-border-color: transparent transparent #E2E6EE transparent;
+    -fx-border-color: transparent transparent #E0E9F5 transparent;
     -fx-border-width: 0 0 1px 0;
 }
 
 .marca {
     -fx-font-size: 22px;
     -fx-font-weight: 900;
-    -fx-text-fill: #0A1A3F;
-    -fx-letter-spacing: 1px;
+    -fx-text-fill: #0F2054;
 }
 
 .tarjeta-accion {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 12px;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 12px;
     -fx-padding: 26px;
     -fx-min-height: 190px;
@@ -235,20 +236,20 @@
 .tarjeta-kpi {
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 12px;
-    -fx-border-color: #E2E6EE;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 12px;
     -fx-padding: 18px;
     -fx-spacing: 5px;
 }
 
 .etiqueta-kpi {
-    -fx-text-fill: #545F79;
+    -fx-text-fill: #4A5578;
     -fx-font-size: 11px;
     -fx-font-weight: 700;
 }
 
 .valor-kpi {
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
     -fx-font-size: 28px;
     -fx-font-weight: 800;
 }
@@ -262,9 +263,9 @@
 }
 
 .boton-secundario {
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
     -fx-background-color: #FFFFFF;
-    -fx-border-color: #0B47A8;
+    -fx-border-color: #004AAD;
     -fx-border-width: 1.4px;
     -fx-border-radius: 8px;
 }
@@ -286,17 +287,17 @@
 }
 
 .barra-progreso {
-    -fx-accent: #0B47A8;
+    -fx-accent: #004AAD;
     -fx-pref-height: 8px;
 }
 
 .barra-progreso .track {
-    -fx-background-color: #E2E6EE;
+    -fx-background-color: #E0E9F5;
     -fx-background-radius: 8px;
 }
 
 .barra-progreso .bar {
-    -fx-background-color: #0B47A8;
+    -fx-background-color: #004AAD;
     -fx-background-radius: 8px;
     -fx-padding: 4px;
 }
@@ -304,7 +305,7 @@
 .splash-card { -fx-min-height: 350px; }
 
 .marca-circular {
-    -fx-background-color: #0B47A8;
+    -fx-background-color: #004AAD;
     -fx-background-radius: 999px;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 28px;
@@ -318,7 +319,7 @@
     -fx-background-color: #FFFFFF;
     -fx-background-radius: 999px;
     -fx-padding: 3px;
-    -fx-border-color: #9FC0F2;
+    -fx-border-color: #7EA9E0;
     -fx-border-width: 2px;
     -fx-border-radius: 999px;
     -fx-min-width: 54px;
@@ -334,14 +335,14 @@
 }
 
 .vista-camara {
-    -fx-background-color: #0A1A3F;
+    -fx-background-color: #0F2054;
     -fx-background-radius: 12px;
 }
 
 .texto-sobre-oscuro { -fx-text-fill: #FFFFFF; -fx-font-size: 15px; }
 
 .semaforo {
-    -fx-background-color: #0A1A3F;
+    -fx-background-color: #0F2054;
     -fx-background-radius: 32px;
     -fx-padding: 16px;
 }
@@ -349,13 +350,13 @@
 .lectura-distancia {
     -fx-font-size: 38px;
     -fx-font-weight: 800;
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
 }
 
 .mensaje-calibracion {
     -fx-font-size: 18px;
     -fx-font-weight: 700;
-    -fx-text-fill: #0A1A3F;
+    -fx-text-fill: #0F2054;
 }
 
 .texto-exito { -fx-text-fill: #167447; }
@@ -365,10 +366,10 @@
 .pantalla-contraste { -fx-background-color: #FFFFFF; }
 .prueba-clinica { -fx-background-color: #FFFFFF; }
 .pantalla-fase { -fx-background-color: #FFFFFF; }
-.fase-prueba { -fx-text-fill: #0A1A3F; -fx-font-size: 30px; -fx-font-weight: 800; }
-.fase-ojo { -fx-text-fill: #0A1A3F; -fx-font-size: 72px; -fx-font-weight: 900; }
-.fase-instruccion { -fx-text-fill: #0A1A3F; -fx-font-size: 28px; -fx-font-weight: 700; }
-.boton-fase { -fx-background-color: #0B47A8; -fx-text-fill: #FFFFFF; -fx-font-size: 23px; -fx-font-weight: 800; -fx-padding: 18px 36px; -fx-background-radius: 12px; -fx-cursor: hand; }
+.fase-prueba { -fx-text-fill: #0F2054; -fx-font-size: 30px; -fx-font-weight: 800; }
+.fase-ojo { -fx-text-fill: #0F2054; -fx-font-size: 72px; -fx-font-weight: 900; }
+.fase-instruccion { -fx-text-fill: #0F2054; -fx-font-size: 28px; -fx-font-weight: 700; }
+.boton-fase { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; -fx-font-size: 23px; -fx-font-weight: 800; -fx-padding: 18px 36px; -fx-background-radius: 12px; -fx-cursor: hand; }
 
 .optotipos {
     -fx-font-family: "Arial", sans-serif;
@@ -379,7 +380,7 @@
 /* Sin relleno horizontal: el espacio entre optotipos lo fija el código (1 optotipo de ancho).
    Un relleno fijo de 24 px separaba más las letras pequeñas y las hacía más fáciles de leer. */
 .optotipo-individual { -fx-font-weight: 900; -fx-text-fill: #000000; -fx-padding: 8px 0px; -fx-border-color: transparent transparent #FFFFFF transparent; -fx-border-width: 0 0 5px 0; }
-.optotipo-activo { -fx-border-color: transparent transparent #0B47A8 transparent; -fx-background-color: #E3EDFC; -fx-background-radius: 8px; }
+.optotipo-activo { -fx-border-color: transparent transparent #004AAD transparent; -fx-background-color: #E3EDFC; -fx-background-radius: 8px; }
 .optotipo-acierto { -fx-text-fill: #13733D; -fx-border-color: transparent transparent #2FAE6B transparent; }
 .optotipo-error { -fx-text-fill: #B42318; -fx-border-color: transparent transparent #E05A4F transparent; }
 .retroalimentacion { -fx-font-size: 18px; -fx-font-weight: 800; -fx-padding: 6px 14px; -fx-background-radius: 12px; }
@@ -387,16 +388,16 @@
 .retroalimentacion-error { -fx-text-fill: #B42318; -fx-background-color: #FCE4E2; }
 
 .registro-respaldo {
-    -fx-background-color: #F3F7FE;
-    -fx-border-color: #E2E6EE;
+    -fx-background-color: #F2F7FF;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
     -fx-padding: 14px;
 }
 
 .contenedor-lamina {
-    -fx-background-color: #F3F7FE;
-    -fx-border-color: #E2E6EE;
+    -fx-background-color: #F2F7FF;
+    -fx-border-color: #E0E9F5;
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
     -fx-padding: 10px;
@@ -412,15 +413,15 @@
 }
 
 .icono-alerta { -fx-text-fill: #8A4B00; -fx-background-color: #FEF3C7; }
-.icono-exito { -fx-text-fill: #FFFFFF; -fx-background-color: #2FAE6B; }
+.icono-exito { -fx-text-fill: #FFFFFF; -fx-background-color: #1F7A3A; } /* verde del semáforo de la web */
 
 .resumen-resultados {
-    -fx-background-color: #F3F7FE;
+    -fx-background-color: #F2F7FF;
     -fx-background-radius: 12px;
     -fx-padding: 18px;
 }
 
-.valor-resultados { -fx-font-size: 18px; -fx-font-weight: 800; -fx-text-fill: #0A1A3F; }
+.valor-resultados { -fx-font-size: 18px; -fx-font-weight: 800; -fx-text-fill: #0F2054; }
 
 .recomendacion {
     -fx-background-color: #E3EDFC;
@@ -429,52 +430,52 @@
 }
 
 /* --- PANEL ADMINISTRATIVO INTEGRADO --- */
-.app-root { -fx-font-family: "Segoe UI", "Inter", Arial, sans-serif; -fx-background-color: #F6F8FC; }
-.sidebar { -fx-background-color: #0A1A3F; }
+.app-root { -fx-font-family: "Segoe UI", "Inter", Arial, sans-serif; -fx-background-color: #FFFFFF; }
+.sidebar { -fx-background-color: #0F2054; }
 .marca-panel { -fx-border-color: transparent transparent rgba(255,255,255,.16) transparent; }
 .marca-panel-titulo { -fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: 900; }
-.marca-panel-subtitulo { -fx-text-fill: #9FC0F2; -fx-font-size: 10px; -fx-font-weight: bold; }
+.marca-panel-subtitulo { -fx-text-fill: #7EA9E0; -fx-font-size: 10px; -fx-font-weight: bold; }
 .menu-panel { -fx-background-color: transparent; }
-.boton-menu, .boton-salir { -fx-max-width: Infinity; -fx-alignment: CENTER_LEFT; -fx-background-color: transparent; -fx-text-fill: #C9DCF8; -fx-background-radius: 8px; -fx-font-size: 14px; -fx-padding: 12px 14px; -fx-cursor: hand; }
+.boton-menu, .boton-salir { -fx-max-width: Infinity; -fx-alignment: CENTER_LEFT; -fx-background-color: transparent; -fx-text-fill: #C2DCFD; -fx-background-radius: 8px; -fx-font-size: 14px; -fx-padding: 12px 14px; -fx-cursor: hand; }
 .boton-menu:hover { -fx-background-color: rgba(255,255,255,.14); -fx-text-fill: #FFFFFF; }
 .boton-menu-activo { -fx-background-color: rgba(255,255,255,.22); -fx-text-fill: #FFFFFF; -fx-font-weight: bold; }
 .boton-salir { -fx-text-fill: #FFD4D0; }
 .boton-salir:hover { -fx-background-color: rgba(185, 28, 28, .20); }
-.boton-regreso-global { -fx-background-color: rgba(255,255,255,.92); -fx-text-fill: #0A1A3F; -fx-border-color: #E2E6EE; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 7px 12px; -fx-cursor: hand; }
-.boton-regreso-global:disabled { -fx-opacity: 1; -fx-text-fill: #0A1A3F; -fx-background-color: #E3EDFC; }
-.boton-filtro { -fx-background-color: transparent; -fx-text-fill: #545F79; -fx-padding: 6px 9px; -fx-font-size: 11px; -fx-cursor: hand; }
-.boton-filtro:hover { -fx-background-color: #E3EDFC; -fx-background-radius: 12px; -fx-text-fill: #0A1A3F; }
-.barra-panel { -fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E2E6EE transparent; }
-.titulo-barra-panel { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0A1A3F; }
-.subtitulo-barra-panel, .usuario-panel { -fx-font-size: 12px; -fx-text-fill: #545F79; }
-.avatar-panel { -fx-background-color: #0B47A8; -fx-text-fill: white; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 99px; -fx-padding: 7px; }
-.pagina-admin { -fx-background-color: #F6F8FC; }
-.pantalla-perifericos { -fx-background-color: #F6F8FC; }
+.boton-regreso-global { -fx-background-color: rgba(255,255,255,.92); -fx-text-fill: #0F2054; -fx-border-color: #E0E9F5; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 7px 12px; -fx-cursor: hand; }
+.boton-regreso-global:disabled { -fx-opacity: 1; -fx-text-fill: #0F2054; -fx-background-color: #E3EDFC; }
+.boton-filtro { -fx-background-color: transparent; -fx-text-fill: #4A5578; -fx-padding: 6px 9px; -fx-font-size: 11px; -fx-cursor: hand; }
+.boton-filtro:hover { -fx-background-color: #E3EDFC; -fx-background-radius: 12px; -fx-text-fill: #0F2054; }
+.barra-panel { -fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E0E9F5 transparent; }
+.titulo-barra-panel { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0F2054; }
+.subtitulo-barra-panel, .usuario-panel { -fx-font-size: 12px; -fx-text-fill: #4A5578; }
+.avatar-panel { -fx-background-color: #004AAD; -fx-text-fill: white; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 99px; -fx-padding: 7px; }
+.pagina-admin { -fx-background-color: #FFFFFF; }
+.pantalla-perifericos { -fx-background-color: #FFFFFF; }
 .encabezado-perifericos { -fx-padding: 4px 0 18px 0; }
-.titulo-perifericos { -fx-font-size: 30px; -fx-font-weight: 900; -fx-text-fill: #0A1A3F; }
-.subtitulo-perifericos { -fx-font-size: 16px; -fx-text-fill: #545F79; }
+.titulo-perifericos { -fx-font-size: 30px; -fx-font-weight: 900; -fx-text-fill: #0F2054; }
+.subtitulo-perifericos { -fx-font-size: 16px; -fx-text-fill: #4A5578; }
 .contenido-perifericos { -fx-padding: 0 0 18px 0; }
-.barra-acciones-perifericos, .pie-perifericos { -fx-padding: 14px 16px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E2E6EE; -fx-border-radius: 12px; }
-.tarjeta-periferico { -fx-padding: 20px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E2E6EE; -fx-border-radius: 12px; }
-.titulo-tarjeta-periferico { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #0A1A3F; }
-.vista-camara-perifericos { -fx-min-height: 190px; -fx-background-color: #0B47A8; -fx-background-radius: 12px; }
-.icono-periferico { -fx-font-size: 42px; -fx-text-fill: #9FC0F2; }
-.texto-camara-perifericos { -fx-font-size: 15px; -fx-text-fill: #E5F7F8; }
-.detalle-periferico { -fx-font-size: 15px; -fx-text-fill: #545F79; }
-.pagina-evaluaciones { -fx-background-color: #F6F8FC; }
+.barra-acciones-perifericos, .pie-perifericos { -fx-padding: 14px 16px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E0E9F5; -fx-border-radius: 12px; }
+.tarjeta-periferico { -fx-padding: 20px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E0E9F5; -fx-border-radius: 12px; }
+.titulo-tarjeta-periferico { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #0F2054; }
+.vista-camara-perifericos { -fx-min-height: 190px; -fx-background-color: #004AAD; -fx-background-radius: 12px; }
+.icono-periferico { -fx-font-size: 42px; -fx-text-fill: #7EA9E0; }
+.texto-camara-perifericos { -fx-font-size: 15px; -fx-text-fill: #E3EDFC; }
+.detalle-periferico { -fx-font-size: 15px; -fx-text-fill: #4A5578; }
+.pagina-evaluaciones { -fx-background-color: #FFFFFF; }
 .encabezado-evaluaciones { -fx-padding: 0 0 14px 0; }
-.tarjeta-busqueda-evaluaciones, .tarjeta-resultados-evaluaciones, .seleccion-evaluaciones { -fx-padding: 16px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E2E6EE; -fx-border-radius: 12px; }
+.tarjeta-busqueda-evaluaciones, .tarjeta-resultados-evaluaciones, .seleccion-evaluaciones { -fx-padding: 16px; -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E0E9F5; -fx-border-radius: 12px; }
 .contenido-evaluaciones { -fx-padding: 0; }
-.pagina-scroll, .pagina-scroll > .viewport { -fx-background-color: #F6F8FC; -fx-border-color: transparent; }
+.pagina-scroll, .pagina-scroll > .viewport { -fx-background-color: #FFFFFF; -fx-border-color: transparent; }
 .pagina-scroll .scroll-bar:vertical { -fx-pref-width: 10px; -fx-background-color: transparent; }
-.pagina-scroll .scroll-bar:vertical .thumb { -fx-background-color: #9FC0F2; -fx-background-radius: 8px; }
+.pagina-scroll .scroll-bar:vertical .thumb { -fx-background-color: #7EA9E0; -fx-background-radius: 8px; }
 .pagina-scroll .scroll-bar:vertical .increment-button, .pagina-scroll .scroll-bar:vertical .decrement-button { -fx-padding: 0; }
-.titulo-admin { -fx-font-size: 25px; -fx-font-weight: 800; -fx-text-fill: #0A1A3F; }
-.subtitulo-admin { -fx-font-size: 13px; -fx-text-fill: #545F79; }
-.tarjeta-admin { -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E2E6EE; -fx-border-radius: 12px; -fx-padding: 20px; }
+.titulo-admin { -fx-font-size: 25px; -fx-font-weight: 800; -fx-text-fill: #0F2054; }
+.subtitulo-admin { -fx-font-size: 13px; -fx-text-fill: #4A5578; }
+.tarjeta-admin { -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-border-color: #E0E9F5; -fx-border-radius: 12px; -fx-padding: 20px; }
 .tarjeta-kpi-dashboard { -fx-min-height: 105px; -fx-padding: 18px; }
-.tarjeta-interna { -fx-padding: 14px; -fx-background-color: #F3F7FE; }
-.titled-pane > .title { -fx-background-color: #FFFFFF; -fx-font-weight: bold; -fx-text-fill: #0A1A3F; -fx-border-color: #E2E6EE; }
+.tarjeta-interna { -fx-padding: 14px; -fx-background-color: #F2F7FF; }
+.titled-pane > .title { -fx-background-color: #FFFFFF; -fx-font-weight: bold; -fx-text-fill: #0F2054; -fx-border-color: #E0E9F5; }
 .tema-oscuro { -fx-background-color: #081430; }
 .tema-oscuro .contenedor-principal, .tema-oscuro .ventana-emergente { -fx-background-color: #10224A; }
 .tema-oscuro .contenedor-principal .label, .tema-oscuro .contenedor-principal .etiqueta-instruccion, .tema-oscuro .contenedor-principal #lblAlumno, .tema-oscuro .contenedor-principal #lblValorDistancia { -fx-text-fill: #E3EDFC !important; }
@@ -482,20 +483,20 @@
 .tema-oscuro .pagina-admin { -fx-background-color: #081430; }
 .tema-oscuro .pantalla-perifericos, .tema-oscuro .pagina-evaluaciones { -fx-background-color: #081430; }
 .tema-oscuro .titulo-perifericos, .tema-oscuro .titulo-tarjeta-periferico { -fx-text-fill: #E3EDFC; }
-.tema-oscuro .subtitulo-perifericos, .tema-oscuro .detalle-periferico { -fx-text-fill: #9FC0F2; }
+.tema-oscuro .subtitulo-perifericos, .tema-oscuro .detalle-periferico { -fx-text-fill: #7EA9E0; }
 .tema-oscuro .barra-acciones-perifericos, .tema-oscuro .pie-perifericos, .tema-oscuro .tarjeta-periferico, .tema-oscuro .tarjeta-busqueda-evaluaciones, .tema-oscuro .tarjeta-resultados-evaluaciones, .tema-oscuro .seleccion-evaluaciones { -fx-background-color: #10224A; -fx-border-color: #34507F; }
 .tema-oscuro .vista-camara-perifericos { -fx-background-color: #081430; }
 .tema-oscuro.pantalla-acceso, .tema-oscuro .pantalla-acceso { -fx-background-color: linear-gradient(to bottom right, #081430, #10224A); }
 .tema-oscuro .tarjeta-acceso { -fx-background-color: #10224A; -fx-border-color: #34507F; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,.45), 28, 0, 0, 10); }
 .tema-oscuro .tarjeta-acceso .etiqueta-titulo, .tema-oscuro .tarjeta-acceso .subtitulo-seccion { -fx-text-fill: #E3EDFC; }
-.tema-oscuro .tarjeta-acceso .etiqueta-subtitulo { -fx-text-fill: #9FC0F2; }
-.tema-oscuro .tarjeta-acceso .campo-texto { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #9FC0F2; -fx-border-color: #34507F; }
-.tema-oscuro .tarjeta-acceso .boton-enlace { -fx-text-fill: #9FC0F2; }
+.tema-oscuro .tarjeta-acceso .etiqueta-subtitulo { -fx-text-fill: #7EA9E0; }
+.tema-oscuro .tarjeta-acceso .campo-texto { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #7EA9E0; -fx-border-color: #34507F; }
+.tema-oscuro .tarjeta-acceso .boton-enlace { -fx-text-fill: #7EA9E0; }
 .tema-oscuro .barra-panel, .tema-oscuro .tarjeta-admin, .tema-oscuro .titled-pane > .title { -fx-background-color: #10224A; }
 .tema-oscuro .titulo-admin, .tema-oscuro .subtitulo-seccion, .tema-oscuro .etiqueta-instruccion, .tema-oscuro .table-cell { -fx-text-fill: #E3EDFC; }
-.tema-oscuro .subtitulo-admin, .tema-oscuro .etiqueta-subtitulo, .tema-oscuro .etiqueta-kpi { -fx-text-fill: #9FC0F2; }
+.tema-oscuro .subtitulo-admin, .tema-oscuro .etiqueta-subtitulo, .tema-oscuro .etiqueta-kpi { -fx-text-fill: #7EA9E0; }
 .tema-oscuro .table-view, .tema-oscuro .table-view .column-header-background, .tema-oscuro .table-row-cell { -fx-background-color: #10224A; }
-.tema-oscuro .text-field, .tema-oscuro .password-field, .tema-oscuro .combo-box, .tema-oscuro .date-picker, .tema-oscuro .text-area { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #9FC0F2; }
+.tema-oscuro .text-field, .tema-oscuro .password-field, .tema-oscuro .combo-box, .tema-oscuro .date-picker, .tema-oscuro .text-area { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #7EA9E0; }
 .tema-oscuro .button, .tema-oscuro .toggle-button { -fx-text-fill: #E3EDFC; }
 .tema-oscuro .button { -fx-background-color: #1A2F5E; -fx-border-color: #34507F; }
 .tema-oscuro .button:hover { -fx-background-color: #24427F; -fx-text-fill: #FFFFFF; }
@@ -509,9 +510,9 @@
 .tema-oscuro .boton-primario:hover, .tema-oscuro .boton-fase:hover { -fx-background-color: #5A8DE0; -fx-text-fill: #FFFFFF; }
 .tema-oscuro .boton-secundario, .tema-oscuro .boton-acento { -fx-background-color: #1A2F5E; -fx-border-color: #34507F; -fx-text-fill: #E3EDFC; }
 .tema-oscuro .boton-secundario:hover, .tema-oscuro .boton-acento:hover { -fx-background-color: #24427F; -fx-text-fill: #FFFFFF; }
-.tema-oscuro .boton-enlace, .tema-oscuro .boton-regreso-global { -fx-background-color: transparent; -fx-text-fill: #9FC0F2; }
+.tema-oscuro .boton-enlace, .tema-oscuro .boton-regreso-global { -fx-background-color: transparent; -fx-text-fill: #7EA9E0; }
 .tema-oscuro .boton-regreso-global { -fx-border-color: #34507F; }
-.tema-oscuro .boton-filtro { -fx-background-color: transparent; -fx-text-fill: #9FC0F2; }
+.tema-oscuro .boton-filtro { -fx-background-color: transparent; -fx-text-fill: #7EA9E0; }
 .tema-oscuro .boton-filtro:hover { -fx-background-color: #1A2F5E; -fx-text-fill: #FFFFFF; }
 .tema-oscuro .boton-menu { -fx-text-fill: #E3EDFC; }
 .tema-oscuro .boton-menu:hover { -fx-background-color: #1A2F5E; -fx-text-fill: #FFFFFF; }
@@ -527,56 +528,56 @@
 .tema-oscuro .list-cell { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; }
 .tema-oscuro .list-cell:filled:selected { -fx-background-color: #24427F; }
 .tema-oscuro .combo-box .list-cell, .tema-oscuro .combo-box-popup .list-view { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; }
-.tema-oscuro .combo-box .arrow { -fx-background-color: #9FC0F2; }
+.tema-oscuro .combo-box .arrow { -fx-background-color: #7EA9E0; }
 .tema-oscuro .check-box, .tema-oscuro .radio-button, .tema-oscuro .label { -fx-text-fill: #E3EDFC; }
-.tema-oscuro .subtitulo-barra-panel, .tema-oscuro .usuario-panel { -fx-text-fill: #9FC0F2; }
+.tema-oscuro .subtitulo-barra-panel, .tema-oscuro .usuario-panel { -fx-text-fill: #7EA9E0; }
 .tema-oscuro .estado-evaluacion { -fx-background-color: #254C73 !important; -fx-text-fill: #CFE8FF !important; }
 .tema-oscuro .dialog-pane { -fx-background-color: #10224A; -fx-border-color: #34507F; }
 .tema-oscuro .dialog-pane > .header-panel { -fx-background-color: #1A2F5E; }
 .tema-oscuro .dialog-pane > .header-panel .label, .tema-oscuro .dialog-pane .label { -fx-text-fill: #E3EDFC; }
-.tema-oscuro .dialog-pane .text-field, .tema-oscuro .dialog-pane .password-field, .tema-oscuro .dialog-pane .text-area, .tema-oscuro .dialog-pane .combo-box, .tema-oscuro .dialog-pane .date-picker { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-border-color: #34507F; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #9FC0F2; }
+.tema-oscuro .dialog-pane .text-field, .tema-oscuro .dialog-pane .password-field, .tema-oscuro .dialog-pane .text-area, .tema-oscuro .dialog-pane .combo-box, .tema-oscuro .dialog-pane .date-picker { -fx-background-color: #081430; -fx-control-inner-background: #081430; -fx-border-color: #34507F; -fx-text-fill: #E3EDFC; -fx-prompt-text-fill: #7EA9E0; }
 .tema-oscuro .dialog-pane .button { -fx-background-color: #1A2F5E; -fx-border-color: #34507F; -fx-text-fill: #E3EDFC; }
 .tema-oscuro .dialog-pane .button:default { -fx-background-color: #2F6FD6; -fx-text-fill: #FFFFFF; }
 .tema-oscuro .dialog-pane .combo-box .list-cell, .tema-oscuro .dialog-pane .date-picker .cell, .tema-oscuro .dialog-pane .combo-box-popup .list-view { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; }
 .tema-oscuro .dialog-pane .combo-box-popup .list-cell:hover, .tema-oscuro .dialog-pane .date-picker .cell:hover { -fx-background-color: #24427F; -fx-text-fill: #FFFFFF; }
 .tema-oscuro .dialog-pane .button-bar .button { -fx-opacity: 1; }
-.tema-oscuro .dialog-pane .button:disabled { -fx-background-color: #1A2F5E; -fx-text-fill: #9FC0F2; }
+.tema-oscuro .dialog-pane .button:disabled { -fx-background-color: #1A2F5E; -fx-text-fill: #7EA9E0; }
 
 /* ==========================================================================
    PRUEBAS CLÍNICAS · componentes de la versión 2 (Snellen LogMAR, voz, cámara)
    ========================================================================== */
 .barra-prueba { -fx-padding: 4px 0 6px 140px; }
-.insignia-ojo { -fx-font-size: 22px; -fx-font-weight: 900; -fx-text-fill: #FFFFFF; -fx-background-color: #0B47A8; -fx-background-radius: 12px; -fx-padding: 8px 16px; -fx-min-width: 64px; -fx-alignment: center; }
+.insignia-ojo { -fx-font-size: 22px; -fx-font-weight: 900; -fx-text-fill: #FFFFFF; -fx-background-color: #004AAD; -fx-background-radius: 12px; -fx-padding: 8px 16px; -fx-min-width: 64px; -fx-alignment: center; }
 .insignia-derecho { -fx-background-color: #1D4ED8; }
 .insignia-izquierdo { -fx-background-color: #7C3AED; }
-.etiqueta-subtitulo-fuerte { -fx-font-size: 16px; -fx-font-weight: 800; -fx-text-fill: #0A1A3F; }
-.etiqueta-ayuda { -fx-font-size: 13px; -fx-text-fill: #545F79; }
-.chip-distancia { -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: #0A1A3F; -fx-background-color: #E3EDFC; -fx-background-radius: 999px; -fx-padding: 7px 14px; }
+.etiqueta-subtitulo-fuerte { -fx-font-size: 16px; -fx-font-weight: 800; -fx-text-fill: #0F2054; }
+.etiqueta-ayuda { -fx-font-size: 13px; -fx-text-fill: #4A5578; }
+.chip-distancia { -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: #0F2054; -fx-background-color: #E3EDFC; -fx-background-radius: 999px; -fx-padding: 7px 14px; }
 .chip-ok { -fx-text-fill: #13733D; -fx-background-color: #DDF7E8; }
 .chip-aviso { -fx-text-fill: #8A4B00; -fx-background-color: #FEF3C7; }
-.banda-instruccion { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #0A1A3F; -fx-background-color: #E3EDFC; -fx-background-radius: 12px; -fx-padding: 12px 18px; -fx-alignment: center; -fx-text-alignment: center; }
+.banda-instruccion { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #0F2054; -fx-background-color: #E3EDFC; -fx-background-radius: 12px; -fx-padding: 12px 18px; -fx-alignment: center; -fx-text-alignment: center; }
 .alerta-pausa { -fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #7A3E00; -fx-background-color: #FFF4DB; -fx-border-color: #F2C46D; -fx-border-radius: 12px; -fx-background-radius: 12px; -fx-padding: 14px 20px; }
-.barra-estado-voz { -fx-background-color: #F3F7FE; -fx-background-radius: 999px; -fx-padding: 10px 20px; -fx-border-color: #E2E6EE; -fx-border-radius: 999px; }
-.estado-voz { -fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #0A1A3F; }
-.chip-oido { -fx-font-size: 15px; -fx-text-fill: #545F79; -fx-font-style: italic; }
-.indicador-microfono { -fx-fill: #C9D1E0; }
+.barra-estado-voz { -fx-background-color: #F2F7FF; -fx-background-radius: 999px; -fx-padding: 10px 20px; -fx-border-color: #E0E9F5; -fx-border-radius: 999px; }
+.estado-voz { -fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #0F2054; }
+.chip-oido { -fx-font-size: 15px; -fx-text-fill: #4A5578; -fx-font-style: italic; }
+.indicador-microfono { -fx-fill: #C7D7ED; }
 .mic-escuchando { -fx-fill: #E11D48; -fx-effect: dropshadow(gaussian, rgba(225,29,72,.6), 14, 0.3, 0, 0); }
 .mic-procesando { -fx-fill: #F59E0B; }
 .mic-error { -fx-fill: #F97316; }
-.optotipo-registrado { -fx-border-color: transparent transparent #C9D1E0 transparent; }
+.optotipo-registrado { -fx-border-color: transparent transparent #C7D7ED transparent; }
 .boton-marca { -fx-font-size: 18px; -fx-font-weight: 900; -fx-min-width: 96px; -fx-padding: 8px 14px; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-border-width: 2px; }
 .marca-leida { -fx-background-color: #DDF7E8; -fx-text-fill: #13733D; -fx-border-color: #2FAE6B; }
 .marca-no-leida { -fx-background-color: #FCE4E2; -fx-text-fill: #B42318; -fx-border-color: #E05A4F; }
-.fase-cuenta { -fx-font-size: 26px; -fx-font-weight: 800; -fx-text-fill: #0B47A8; }
-.tecla-numero, .tecla-nada { -fx-font-size: 18px; -fx-font-weight: 800; -fx-min-width: 56px; -fx-min-height: 46px; -fx-background-color: #FFFFFF; -fx-border-color: #C9D1E0; -fx-text-fill: #0A1A3F; }
+.fase-cuenta { -fx-font-size: 26px; -fx-font-weight: 800; -fx-text-fill: #004AAD; }
+.tecla-numero, .tecla-nada { -fx-font-size: 18px; -fx-font-weight: 800; -fx-min-width: 56px; -fx-min-height: 46px; -fx-background-color: #FFFFFF; -fx-border-color: #C7D7ED; -fx-text-fill: #0F2054; }
 .tecla-nada { -fx-min-width: 96px; -fx-background-color: #E3EDFC; }
-.marco-camara { -fx-background-color: #0A1A3F; -fx-background-radius: 12px; -fx-border-color: #0A1A3F; -fx-border-radius: 12px; }
+.marco-camara { -fx-background-color: #0F2054; -fx-background-radius: 12px; -fx-border-color: #0F2054; -fx-border-radius: 12px; }
 .marco-camara .etiqueta-subtitulo { -fx-text-fill: #788195; }
-.tarjeta-calibracion { -fx-fill: rgba(26,108,125,.18); -fx-stroke: #0B47A8; -fx-stroke-width: 2; -fx-stroke-dash-array: 8 6; }
+.tarjeta-calibracion { -fx-fill: rgba(0,74,173,.18); -fx-stroke: #004AAD; -fx-stroke-width: 2; -fx-stroke-dash-array: 8 6; }
 .tarjeta-herramienta { -fx-min-height: 210px; }
-.resultado-convertidor { -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: #0A1A3F; -fx-background-color: #E3EDFC; -fx-background-radius: 8px; -fx-padding: 12px 14px; }
-.boton-alternar { -fx-background-color: #E3EDFC; -fx-text-fill: #0A1A3F; }
-.boton-alternar:selected { -fx-background-color: #0B47A8; -fx-text-fill: #FFFFFF; }
+.resultado-convertidor { -fx-font-size: 15px; -fx-font-weight: 700; -fx-text-fill: #0F2054; -fx-background-color: #E3EDFC; -fx-background-radius: 8px; -fx-padding: 12px 14px; }
+.boton-alternar { -fx-background-color: #E3EDFC; -fx-text-fill: #0F2054; }
+.boton-alternar:selected { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; }
 .letra-contraste { -fx-padding: 6px 10px; -fx-border-color: transparent transparent transparent transparent; -fx-border-width: 0 0 6px 0; }
 .letra-no-leida { -fx-border-color: transparent transparent #E05A4F transparent; }
 .tema-oscuro .resultado-convertidor { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; }
@@ -592,76 +593,192 @@
 .scroll-transparente, .scroll-transparente > .viewport { -fx-background-color: transparent; }
 
 /* --- Navegación del panel: atrás / adelante / actualizar --- */
-.boton-nav-panel { -fx-background-color: transparent; -fx-border-color: #E2E6EE; -fx-border-radius: 8px; -fx-background-radius: 8px;
-    -fx-text-fill: #0A1A3F; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 4 11; -fx-cursor: hand; }
+.boton-nav-panel { -fx-background-color: transparent; -fx-border-color: #E0E9F5; -fx-border-radius: 8px; -fx-background-radius: 8px;
+    -fx-text-fill: #0F2054; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 4 11; -fx-cursor: hand; }
 .boton-nav-panel:hover { -fx-background-color: #E3EDFC; }
 .boton-nav-panel:disabled { -fx-opacity: 0.35; }
 .tema-oscuro .boton-nav-panel { -fx-text-fill: #E3EDFC; -fx-border-color: #34507F; }
 .tema-oscuro .boton-nav-panel:hover { -fx-background-color: #1A2F5E; }
 
 /* ==========================================================================
-   IDENTIDAD COMPARTIDA CON LA APP MÓVIL (va al final para ganar a lo anterior)
+   IDENTIDAD COMPARTIDA CON EL PORTAL Y LA APP MÓVIL (va al final para ganar a lo anterior)
+   Equivale a las secciones 2 y 4 de site.css del portal. JavaFX no tiene transiciones
+   en CSS: los "movimientos" del portal aquí son cambios inmediatos (sombra al pasar
+   el cursor, hundirse un poco al hacer clic). No se sube el botón 2 px: en JavaFX parpadea
+   si el cursor queda en el borde de abajo.
    ========================================================================== */
-.root { -fx-font-family: "Segoe UI", "Roboto", sans-serif; }
-.etiqueta-titulo, .subtitulo-seccion, .marca, .marca-panel-titulo, .titulo-admin, .titulo-barra-panel,
-.titulo-perifericos, .titulo-tarjeta-periferico, .valor-kpi, .etiqueta-kpi, .fase-prueba, .fase-ojo,
-.lectura-distancia, .valor-resultados, .semaforo-resultado, .dialog-pane > .header-panel .label,
-.button, .toggle-button, .estado, .insignia-ojo, .banda-instruccion {
+
+/* Colores con nombre ("looked-up colors"): se pueden usar en cualquier regla como -eyes-marca. */
+.root {
+    -eyes-marino: #0F2054;
+    -eyes-marca: #004AAD;
+    -eyes-media: #023A85;
+    -eyes-viva: #1565D8;
+    -eyes-celeste: #7EA9E0;
+    -eyes-clara: #E3EDFC;
+    -eyes-clara-2: #C2DCFD;
+    -eyes-texto-2: #4A5578;
+    -eyes-borde: #E0E9F5;
+    -eyes-campo: #C7D7ED;
+    -fx-font-family: "Montserrat", "Segoe UI", sans-serif;
+    -fx-background-color: #FFFFFF;
+    /* Color de acento de los controles estándar (casillas, barras, selección). */
+    -fx-accent: #004AAD;
+    -fx-focus-color: #1565D8;
+    -fx-faint-focus-color: rgba(21, 101, 216, 0.18);
+}
+.app-root, .button, .toggle-button, .label, .text-field, .password-field, .text-area, .combo-box, .date-picker {
     -fx-font-family: "Montserrat", "Segoe UI", sans-serif;
 }
-.etiqueta-kpi { -fx-text-fill: #545F79; -fx-font-size: 11px; -fx-font-weight: 700; }
-.button { -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-font-weight: 600; }
+/* Los optotipos NO cambian de letra: su forma está calibrada (Arial). */
+.optotipos, .optotipo-individual { -fx-font-family: "Arial", sans-serif; }
+
+.etiqueta-kpi { -fx-text-fill: -eyes-texto-2; -fx-font-size: 11px; -fx-font-weight: 700; }
+.etiqueta-titulo, .titulo-admin, .titulo-perifericos { -fx-text-fill: -eyes-marino; -fx-font-weight: 800; }
+
+/* --- Botones: 10 px; al hacer clic se hunden un poco (scale .97, como el portal). --- */
+.button, .toggle-button { -fx-background-radius: 10px; -fx-border-radius: 10px; -fx-font-weight: 600; }
 .button:hover { -fx-effect: null; }
+.button:pressed { -fx-translate-y: 0; -fx-scale-x: .97; -fx-scale-y: .97; }
 
-/* Un solo botón relleno (azul) por pantalla; lo demás, "fantasma". */
-.boton-primario { -fx-background-color: #0B47A8; -fx-background-radius: 8px; }
-.boton-primario:hover { -fx-background-color: #102A63; -fx-effect: null; }
-.boton-primario:pressed { -fx-background-color: #0A1A3F; }
-.boton-secundario { -fx-background-color: #E3EDFC; -fx-text-fill: #0B47A8; -fx-border-color: transparent; -fx-background-radius: 8px; -fx-border-radius: 8px; }
-.boton-secundario:hover { -fx-background-color: #C9DCF8; }
-.boton-fase { -fx-background-color: #0B47A8; }
-.boton-fase:hover { -fx-background-color: #102A63; }
+/* Botón principal: degradado azul rey → azul vivo y sombra azul, como .btn-primary del portal.
+   Un solo botón relleno por pantalla; lo demás, "fantasma". */
+.boton-primario, .boton-fase, .dialog-pane .button:default {
+    -fx-background-color: linear-gradient(to bottom right, #004AAD 0%, #1565D8 100%);
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: transparent;
+    -fx-background-radius: 10px;
+}
+.boton-primario:hover, .boton-fase:hover, .dialog-pane .button:default:hover {
+    -fx-background-color: linear-gradient(to bottom right, #023A85 0%, #004AAD 100%);
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 216, 0.35), 20, 0, 0, 8);
+}
+.boton-primario:pressed, .boton-fase:pressed { -fx-background-color: #0F2054; -fx-effect: null; }
+.boton-fase { -fx-background-radius: 16px; }
 
-/* Tarjetas: blancas, borde fino, 12 px, sin sombra. */
+.boton-secundario { -fx-background-color: #E3EDFC; -fx-text-fill: #004AAD; -fx-border-color: transparent; -fx-background-radius: 10px; -fx-border-radius: 10px; }
+.boton-secundario:hover { -fx-background-color: #C2DCFD; }
+.boton-enlace { -fx-text-fill: #004AAD; }
+.boton-enlace:hover { -fx-text-fill: #023A85; }
+.boton-alternar:selected { -fx-background-color: linear-gradient(to bottom right, #004AAD 0%, #1565D8 100%); }
+
+/* --- Tarjetas: blancas, borde con tinte azul, 16 px y sombra azul suave (--sombra-suave). --- */
 .contenedor-principal, .tarjeta-acceso, .tarjeta-accion, .tarjeta-admin, .tarjeta-kpi, .tarjeta-periferico,
 .tarjeta-busqueda-evaluaciones, .tarjeta-resultados-evaluaciones, .seleccion-evaluaciones,
 .barra-acciones-perifericos, .pie-perifericos {
-    -fx-background-color: #FFFFFF; -fx-border-color: #E2E6EE; -fx-border-width: 1px;
-    -fx-background-radius: 12px; -fx-border-radius: 12px; -fx-effect: null;
+    -fx-background-color: #FFFFFF; -fx-border-color: #E0E9F5; -fx-border-width: 1px;
+    -fx-background-radius: 16px; -fx-border-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 74, 173, 0.10), 24, 0, 0, 8);
 }
-.pantalla-acceso { -fx-background-color: #F6F8FC; }
-.dialog-pane { -fx-effect: null; -fx-border-color: #E2E6EE; -fx-background-radius: 12px; -fx-border-radius: 12px; }
-.dialog-pane > .header-panel { -fx-background-color: #F3F7FE; }
+/* Las tarjetas de acción y de indicadores muestran más sombra al pasar el cursor (--sombra-elevada). */
+.tarjeta-accion:hover, .tarjeta-kpi:hover {
+    -fx-effect: dropshadow(gaussian, rgba(0, 74, 173, 0.20), 40, 0, 0, 14);
+}
+.tarjeta-interna, .registro-respaldo, .contenedor-lamina, .resumen-resultados { -fx-background-radius: 16px; -fx-border-radius: 16px; }
+.recomendacion, .resultado-convertidor { -fx-background-radius: 10px; }
 
-/* Campos como en la app: borde fino, foco azul, sin halo. */
+/* Acceso y carga: fondo azul claro con la tarjeta blanca encima, como la portada del portal. */
+.pantalla-acceso { -fx-background-color: linear-gradient(to bottom right, #E3EDFC 0%, #FFFFFF 60%, #C2DCFD 100%); }
+.splash-card { -fx-background-radius: 24px; -fx-border-radius: 24px; }
+
+.dialog-pane { -fx-border-color: #E0E9F5; -fx-background-radius: 16px; -fx-border-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 74, 173, 0.20), 40, 0, 0, 14); }
+.dialog-pane > .header-panel { -fx-background-color: #F2F7FF; -fx-background-radius: 16px 16px 0 0; }
+.dialog-pane > .header-panel .label { -fx-text-fill: #0F2054; }
+
+/* --- Campos: borde azul fino, 10 px; al enfocar, borde azul vivo y halo suave. --- */
 .campo-texto, .dialog-pane .text-field, .dialog-pane .password-field, .dialog-pane .text-area, .dialog-pane .combo-box, .dialog-pane .date-picker {
-    -fx-background-color: #FFFFFF; -fx-border-color: #C9D1E0; -fx-border-width: 1px; -fx-background-radius: 8px; -fx-border-radius: 8px; -fx-text-fill: #0A1A3F;
+    -fx-background-color: #FFFFFF; -fx-border-color: #C7D7ED; -fx-border-width: 1px;
+    -fx-background-radius: 10px; -fx-border-radius: 10px; -fx-text-fill: #0F2054;
 }
-.campo-texto:focused { -fx-border-color: #0B47A8; -fx-border-width: 2px; -fx-effect: null; }
+.campo-texto:hover { -fx-border-color: rgba(21, 101, 216, 0.45); }
+.campo-texto:focused, .dialog-pane .text-field:focused, .dialog-pane .password-field:focused, .dialog-pane .text-area:focused,
+.dialog-pane .combo-box:focused, .dialog-pane .date-picker:focused {
+    -fx-border-color: #1565D8; -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 216, 0.18), 8, 0.6, 0, 0);
+}
 
-/* Menú lateral en marino, como el encabezado del portal. */
-.boton-menu:hover { -fx-background-color: rgba(159,192,242,.16); }
-.boton-menu-activo { -fx-background-color: #0B47A8; -fx-text-fill: #FFFFFF; }
-.avatar-panel { -fx-background-color: #0B47A8; }
-.logo-global { -fx-border-color: #9FC0F2; -fx-effect: null; }
+/* --- Tablas: encabezado azul muy claro, filas con borde fino. --- */
+.table-view { -fx-border-radius: 16px; -fx-background-radius: 16px; }
+.table-view .column-header-background { -fx-background-radius: 16px 16px 0 0; }
+.table-row-cell:hover { -fx-background-color: #F2F7FF; }
 
-/* Píldoras de estado (chips) como en la app. */
-.chip-distancia { -fx-background-color: #E3EDFC; -fx-text-fill: #0A1A3F; }
-.table-row-cell:filled:selected, .list-cell:filled:selected { -fx-background-color: #0B47A8; -fx-text-fill: #FFFFFF; }
+/* --- Menú lateral: degradado marino → azul medio, como la portada del portal. --- */
+.sidebar { -fx-background-color: linear-gradient(to bottom, #0F2054 0%, #023A85 100%); }
+.marca-panel-subtitulo { -fx-text-fill: #7EA9E0; }
+.boton-menu, .boton-salir { -fx-background-radius: 10px; }
+.boton-menu:hover { -fx-background-color: rgba(126, 169, 224, .18); }
+.boton-menu-activo { -fx-background-color: linear-gradient(to right, #004AAD 0%, #1565D8 100%); -fx-text-fill: #FFFFFF; }
+.avatar-panel { -fx-background-color: linear-gradient(to bottom right, #004AAD 0%, #1565D8 100%); }
+.logo-global { -fx-border-color: #7EA9E0; -fx-effect: null; }
+.barra-progreso .bar { -fx-background-color: linear-gradient(to right, #004AAD 0%, #1565D8 100%); }
+
+/* Píldoras de estado (chips). */
+.chip-distancia { -fx-background-color: #E3EDFC; -fx-text-fill: #0F2054; }
+.table-row-cell:filled:selected, .list-cell:filled:selected { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; }
 
 /* Foco visible para teclado (accesibilidad). */
-.button:focused, .toggle-button:focused { -fx-border-color: #9FC0F2; -fx-border-width: 2px; }
+.button:focused, .toggle-button:focused { -fx-border-color: #7EA9E0; -fx-border-width: 2px; }
 
-/* Tema oscuro: mismo marino de la app. */
-.tema-oscuro .sidebar { -fx-background-color: #050E24; }
+/* --- Semáforo: MISMOS colores que el portal y la app (U-02: siempre con icono y texto). ---
+   Contraste: verde 5.6:1, amarillo 9.0:1 (texto oscuro), rojo 6.6:1 → todos pasan AA. */
+.semaforo-verde { -fx-background-color: #1F7A3A; -fx-text-fill: #FFFFFF; }
+.semaforo-amarillo { -fx-background-color: #F2C94C; -fx-text-fill: #3D3000; }
+.semaforo-rojo { -fx-background-color: #B42318; -fx-text-fill: #FFFFFF; }
+.texto-exito { -fx-text-fill: #1F7A3A; }
+.texto-error { -fx-text-fill: #B42318; }
+
+/* Tema oscuro: marino del portal. */
+.tema-oscuro .sidebar { -fx-background-color: linear-gradient(to bottom, #050E24 0%, #0F2054 100%); }
 .tema-oscuro .contenedor-principal, .tema-oscuro .tarjeta-acceso, .tema-oscuro .tarjeta-accion, .tema-oscuro .tarjeta-admin,
-.tema-oscuro .tarjeta-kpi, .tema-oscuro .tarjeta-periferico { -fx-background-color: #10224A; -fx-border-color: #34507F; }
-.tema-oscuro .pantalla-acceso { -fx-background-color: #081430; }
+.tema-oscuro .tarjeta-kpi, .tema-oscuro .tarjeta-periferico {
+    -fx-background-color: #10224A; -fx-border-color: #34507F; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 24, 0, 0, 8);
+}
+.tema-oscuro .pantalla-acceso { -fx-background-color: linear-gradient(to bottom right, #081430, #10224A); }
 .tema-oscuro .boton-secundario { -fx-background-color: #1A2F5E; -fx-text-fill: #E3EDFC; }
 .tema-oscuro .boton-secundario:hover { -fx-background-color: #24427F; }
+.tema-oscuro .boton-primario, .tema-oscuro .boton-fase { -fx-background-color: linear-gradient(to bottom right, #1565D8 0%, #4C8DF6 100%); }
 .tema-oscuro .campo-texto { -fx-background-color: #081430; -fx-border-color: #34507F; -fx-text-fill: #E3EDFC; }
-.tema-oscuro .etiqueta-titulo, .tema-oscuro .marca, .tema-oscuro .valor-kpi { -fx-text-fill: #E3EDFC; }
+.tema-oscuro .etiqueta-titulo, .tema-oscuro .marca, .tema-oscuro .valor-kpi, .tema-oscuro .titulo-admin { -fx-text-fill: #E3EDFC; }
+.tema-oscuro .table-row-cell:hover { -fx-background-color: #1A2F5E; }
+.tema-oscuro .boton-enlace { -fx-text-fill: #7EA9E0; }
 /* La celda que muestra el valor de un ComboBox no es una fila seleccionada. */
-.combo-box > .list-cell, .combo-box > .list-cell:filled:selected { -fx-background-color: transparent; -fx-text-fill: #0A1A3F; }
+.combo-box > .list-cell, .combo-box > .list-cell:filled:selected { -fx-background-color: transparent; -fx-text-fill: #0F2054; }
 .tema-oscuro .combo-box > .list-cell { -fx-text-fill: #E3EDFC; }
 .tema-oscuro .boton-enlace { -fx-border-color: transparent; }
+
+/* ---- Ajustes tras revisar las capturas ----
+   1) En el tema oscuro el logo marino casi no se ve: se cambia por la versión clara
+      (mismo dibujo en #E3EDFC). -fx-image reemplaza la imagen que pone el FXML. */
+.tema-oscuro .logo-principal { -fx-image: url("../img/eye-logo-claro.png"); -fx-opacity: 1; }
+/* 2) .boton-salir está pensado para la barra lateral oscura; sobre la tarjeta blanca
+      del acceso se usa el rojo del semáforo para que se lea bien. */
+.tarjeta-acceso .boton-salir { -fx-text-fill: #B42318; -fx-alignment: CENTER; }
+.tarjeta-acceso .boton-salir:hover { -fx-background-color: rgba(180, 35, 24, .08); }
+.tema-oscuro .tarjeta-acceso .boton-salir { -fx-text-fill: #FFD9D5; }
+/* 3) Error del acceso en la misma pantalla (sin ventana emergente), como el portal web. */
+.mensaje-error-acceso { -fx-text-fill: #B42318; -fx-background-color: #FBE7E6; -fx-background-radius: 10px; -fx-padding: 10px 12px; -fx-font-size: 13px; -fx-font-weight: bold; }
+.campo-con-error, .campo-con-error:focused { -fx-border-color: #B42318; }
+.tema-oscuro .mensaje-error-acceso { -fx-text-fill: #FFD9D5; -fx-background-color: rgba(180, 35, 24, .25); }
+
+/* ---- Acceso con cuentas del portal y Google ---- */
+.mensaje-info-acceso { -fx-text-fill: #023A85; -fx-background-color: #E3EDFC; -fx-background-radius: 10px; -fx-padding: 10px 12px; -fx-font-size: 13px; }
+.tema-oscuro .mensaje-info-acceso { -fx-text-fill: #E3EDFC; -fx-background-color: rgba(126, 169, 224, .18); }
+.nota-acceso { -fx-text-fill: #4A5578; -fx-font-size: 12px; }
+.tema-oscuro .nota-acceso { -fx-text-fill: #C2DCFD; }
+/* Separador "o" entre el inicio normal y Google (como .separador-o de la web). */
+.separador-o .label { -fx-text-fill: #4A5578; -fx-font-size: 13px; }
+.separador-linea { -fx-min-height: 1px; -fx-max-height: 1px; -fx-background-color: #E0E9F5; }
+.tema-oscuro .separador-linea { -fx-background-color: rgba(194, 220, 253, .18); }
+/* Botón de Google: blanco con borde gris, como pide la guía de marca de Google (igual que .btn-google de la web). */
+.boton-google {
+    -fx-background-color: #FFFFFF; -fx-text-fill: #1F1F1F; -fx-border-color: #747775; -fx-border-radius: 10px;
+    -fx-background-radius: 10px; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 10px 16px; -fx-graphic-text-gap: 10px; -fx-cursor: hand;
+}
+.boton-google:hover { -fx-background-color: #F2F2F2; -fx-border-color: #5F6368; }
+.tema-oscuro .boton-google { -fx-background-color: #131314; -fx-text-fill: #E3E3E3; -fx-border-color: #8E918F; }
+/* Aviso flotante (toast) que se va solo. */
+.aviso-flotante {
+    -fx-background-color: #0F2054; -fx-text-fill: #FFFFFF; -fx-background-radius: 12px; -fx-padding: 12px 18px;
+    -fx-font-family: "Montserrat"; -fx-font-size: 13px; -fx-effect: dropshadow(gaussian, rgba(15, 32, 84, 0.30), 24, 0, 0, 8);
+}

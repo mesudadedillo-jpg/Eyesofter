@@ -53,6 +53,8 @@ public final class Navegador {
                 // Es el primer arranque de la aplicación: creamos la Scene
                 stage.setScene(new Scene(root));
                 TemaAplicacion.aplicar(stage.getScene());
+                // Botones que crecen al pasar el mouse y se hunden al presionar (como la web).
+                Animaciones.instalarEn(stage.getScene());
                 ModoKiosco.aplicar(stage);
                 instalarAtajo(stage);
                 stage.show();

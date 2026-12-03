@@ -119,6 +119,14 @@ public class AppConfig {
     public static String VINCULADO_POR = "";
     /** Nombre del equipo que aparece en las alertas de sincronización. */
     public static String NOMBRE_EQUIPO = "Enfermería PC1";
+    /**
+     * Cliente OAuth de Google de tipo "App de escritorio" (Google Cloud → Credenciales) para el
+     * botón "Iniciar sesión con Google". Vacío = el botón avisa que no está configurado.
+     * El servidor debe tener este mismo ID en GOOGLE_CLIENT_IDS.
+     */
+    public static String GOOGLE_CLIENT_ID_ESCRITORIO = "";
+    /** "Secreto" del cliente de escritorio (Google no lo considera confidencial en este tipo de cliente). */
+    public static String GOOGLE_CLIENT_SECRET_ESCRITORIO = "";
 
 
 
@@ -199,6 +207,8 @@ public class AppConfig {
             TOKEN_EQUIPO = p.getProperty("tokenEquipo", TOKEN_EQUIPO);
             VINCULADO_POR = p.getProperty("vinculadoPor", VINCULADO_POR);
             NOMBRE_EQUIPO = p.getProperty("nombreEquipo", NOMBRE_EQUIPO);
+            GOOGLE_CLIENT_ID_ESCRITORIO = p.getProperty("googleClientId", GOOGLE_CLIENT_ID_ESCRITORIO).trim();
+            GOOGLE_CLIENT_SECRET_ESCRITORIO = p.getProperty("googleClientSecret", GOOGLE_CLIENT_SECRET_ESCRITORIO).trim();
 
         } catch (IOException e) {
 
@@ -257,6 +267,8 @@ public class AppConfig {
         p.setProperty("tokenEquipo", TOKEN_EQUIPO);
         p.setProperty("vinculadoPor", VINCULADO_POR);
         p.setProperty("nombreEquipo", NOMBRE_EQUIPO);
+        p.setProperty("googleClientId", GOOGLE_CLIENT_ID_ESCRITORIO);
+        p.setProperty("googleClientSecret", GOOGLE_CLIENT_SECRET_ESCRITORIO);
 
         try (FileOutputStream out = new FileOutputStream(new File(DIRECTORIO_APLICACION, ARCHIVO_PROPIEDADES))) {
 

@@ -3,28 +3,78 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.Group?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<StackPane stylesheets="@../css/estilos.css" styleClass="pantalla-acceso" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.eyesofter.ui.ControladorAcceso">
+<?import javafx.scene.shape.SVGPath?>
+<!--
+  Pantalla de acceso. Se entra con:
+   - la cuenta del PORTAL (correo y contraseña, o Google): la misma de la web y la app;
+   - o un usuario local del equipo (root u otros creados con "Agregar usuario local").
+  Los errores se muestran en lblError, dentro de la tarjeta (sin ventanas emergentes).
+-->
+<StackPane fx:id="raiz" stylesheets="@../css/estilos.css" styleClass="pantalla-acceso" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.eyesofter.ui.ControladorAcceso">
     <children>
-        <VBox alignment="CENTER" maxWidth="420" spacing="14" styleClass="tarjeta-acceso">
+        <VBox fx:id="tarjeta" alignment="CENTER" maxWidth="420" spacing="12" styleClass="tarjeta-acceso">
             <children>
-                <ImageView fitWidth="260" fitHeight="152" preserveRatio="true" smooth="true" styleClass="logo-principal"><image><Image url="@../img/eye.jpeg" /></image></ImageView>
-                <Label text="EyeSofter" styleClass="etiqueta-titulo" />
-                <Label text="Gestión visual local" styleClass="etiqueta-subtitulo" />
-                <Label text="Iniciar sesión" styleClass="subtitulo-seccion" />
-                <TextField fx:id="txtUsuario" promptText="Nombre de usuario" styleClass="campo-texto" maxWidth="Infinity" onAction="#iniciarSesion" />
+                <ImageView fitWidth="240" fitHeight="140" preserveRatio="true" smooth="true" styleClass="logo-principal"><image><Image url="@../img/eye-logo.png" /></image></ImageView>
+                <Label text="Iniciar sesión" styleClass="etiqueta-titulo" />
+                <Label text="Con tu cuenta de EYESOFTER (la misma del portal y la app) o un usuario local." styleClass="etiqueta-subtitulo" wrapText="true" textAlignment="CENTER" />
+                <TextField fx:id="txtUsuario" promptText="Correo o usuario local" styleClass="campo-texto" maxWidth="Infinity" onAction="#iniciarSesion" />
                 <PasswordField fx:id="txtContrasena" promptText="Contraseña" styleClass="campo-texto" maxWidth="Infinity" onAction="#iniciarSesion" />
-                <Button text="Iniciar sesión" onAction="#iniciarSesion" styleClass="boton-primario" maxWidth="Infinity" />
-                <Button text="Agregar usuario local" onAction="#agregarUsuario" styleClass="boton-secundario" maxWidth="Infinity" />
-                <Button text="¿Olvidaste tu contraseña?" onAction="#recuperarContrasena" styleClass="boton-enlace" />
+                <!-- Verificación en dos pasos: solo aparece si el servidor la pide (REQUIERE_2FA). -->
+                <TextField fx:id="txtCodigo" promptText="Código de 6 dígitos de tu app autenticadora" styleClass="campo-texto" maxWidth="Infinity" onAction="#iniciarSesion" visible="false" managed="false" />
+                <!-- Error del inicio de sesión: se muestra aquí, sin ventana emergente. -->
+                <Label fx:id="lblError" styleClass="mensaje-error-acceso" wrapText="true" maxWidth="Infinity" visible="false" managed="false" />
+                <!-- Aviso informativo (por ejemplo "Entraste sin conexión"). -->
+                <Label fx:id="lblInfo" styleClass="mensaje-info-acceso" wrapText="true" maxWidth="Infinity" visible="false" managed="false" />
+                <StackPane maxWidth="Infinity">
+                    <children>
+                        <Button fx:id="btnIniciar" text="Iniciar sesión" onAction="#iniciarSesion" styleClass="boton-primario" maxWidth="Infinity" />
+                        <ProgressIndicator fx:id="progreso" maxWidth="22" maxHeight="22" visible="false" StackPane.alignment="CENTER_RIGHT">
+                            <StackPane.margin><Insets right="14" /></StackPane.margin>
+                        </ProgressIndicator>
+                    </children>
+                </StackPane>
+                <!-- Separador "o", como en el portal web. -->
+                <HBox alignment="CENTER" spacing="10" maxWidth="Infinity" styleClass="separador-o">
+                    <children>
+                        <Region HBox.hgrow="ALWAYS" styleClass="separador-linea" />
+                        <Label text="o" />
+                        <Region HBox.hgrow="ALWAYS" styleClass="separador-linea" />
+                    </children>
+                </HBox>
+                <!-- "Iniciar sesión con Google" con la G de colores oficiales (mismo dibujo que _LogoGoogle.cshtml). -->
+                <Button fx:id="btnGoogle" text="Iniciar sesión con Google" onAction="#iniciarConGoogle" styleClass="boton-google" maxWidth="Infinity">
+                    <graphic>
+                        <!-- Group exterior: así el tamaño del botón cuenta la G ya reducida (20 px). -->
+                        <Group><children><Group scaleX="0.42" scaleY="0.42">
+                            <children>
+                                <SVGPath fill="#EA4335" content="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                                <SVGPath fill="#4285F4" content="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                                <SVGPath fill="#FBBC05" content="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                                <SVGPath fill="#34A853" content="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                            </children>
+                        </Group></children></Group>
+                    </graphic>
+                </Button>
+                <Label text="Usa la cuenta de Google con el correo que registró la escuela." styleClass="nota-acceso" wrapText="true" textAlignment="CENTER" />
+                <VBox alignment="CENTER" spacing="0">
+                    <children>
+                        <Button text="Agregar usuario local" onAction="#agregarUsuario" styleClass="boton-enlace" />
+                        <Button text="¿Olvidaste tu contraseña?" onAction="#recuperarContrasena" styleClass="boton-enlace" />
+                    </children>
+                </VBox>
                 <Button fx:id="btnAccesoInicial" text="Consultar acceso inicial" onAction="#mostrarAccesoInicial" styleClass="boton-enlace" />
                 <Button text="Salir de la aplicación" onAction="#salirAplicacion" styleClass="boton-salir" maxWidth="Infinity" />
             </children>
-            <padding><Insets top="34" right="38" bottom="34" left="38" /></padding>
+            <padding><Insets top="30" right="38" bottom="30" left="38" /></padding>
         </VBox>
     </children>
 </StackPane>

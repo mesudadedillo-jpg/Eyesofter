@@ -35,6 +35,11 @@ public final class ClienteSuite {
             JsonObject j = json();
             return j.has("error") ? j.get("error").getAsString() : (cuerpo == null || cuerpo.isBlank() ? "HTTP " + codigo : cuerpo);
         }
+        /** Clave del error que manda el servidor ({@code "codigo"}: REQUIERE_2FA, GOOGLE_SIN_CUENTA…), o "". */
+        public String clave() {
+            JsonObject j = json();
+            return j.has("codigo") && !j.get("codigo").isJsonNull() ? j.get("codigo").getAsString() : "";
+        }
     }
 
     /**
@@ -137,6 +142,35 @@ public final class ClienteSuite {
     public static Respuesta salud() {
         try { return enviar(peticion("/salud").GET(), false); }
         catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
+    /**
+     * {@code POST /api/login}: inicia sesión con una cuenta del portal (la MISMA de la web y la app,
+     * guardada en PostgreSQL). No usa el token del equipo. [codigo] = verificación en dos pasos.
+     */
+    public static Respuesta login(String usuario, String contrasena, String codigo) {
+        JsonObject cuerpo = new JsonObject();
+        cuerpo.addProperty("username", usuario);
+        cuerpo.addProperty("password", contrasena);
+        if (codigo != null && !codigo.isBlank()) cuerpo.addProperty("codigo", codigo.trim());
+        return postSinToken("/api/login", cuerpo);
+    }
+
+    /** {@code POST /api/login/google}: el "ID token" que Google le dio al escritorio. */
+    public static Respuesta loginGoogle(String idToken, String codigo) {
+        JsonObject cuerpo = new JsonObject();
+        cuerpo.addProperty("idToken", idToken);
+        if (codigo != null && !codigo.isBlank()) cuerpo.addProperty("codigo", codigo.trim());
+        return postSinToken("/api/login/google", cuerpo);
+    }
+
+    private static Respuesta postSinToken(String ruta, JsonObject cuerpo) {
+        try {
+            return enviar(peticion(ruta).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo.toString(), StandardCharsets.UTF_8)), false);
+        } catch (IllegalStateException e) {
+            return new Respuesta(0, e.getMessage());
+        }
     }
 
     /** {@code GET /api/escritorio/equipo}: ¿sigue vinculado este equipo? ¿quién lo autorizó? */

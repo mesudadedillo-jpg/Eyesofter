@@ -71,7 +71,7 @@ public class ControladorPantallaTest {
 
         // MODIFICACIÓN 1: Fondo general y Tarjeta centrada (Dashboard Clínico)
         StackPane fondoPantalla = new StackPane();
-        fondoPantalla.setStyle("-fx-background-color: #F6F8FC;");
+        fondoPantalla.setStyle("-fx-background-color: #FFFFFF;");
 
         VBox tarjeta = new VBox(25); // Mayor espaciado para mejor legibilidad
         tarjeta.setAlignment(Pos.CENTER);
@@ -84,7 +84,7 @@ public class ControladorPantallaTest {
         lblTitulo.getStyleClass().add("etiqueta-titulo");
 
         Label lblSubtitulo = new Label("Paciente: " + nombrePaciente);
-        lblSubtitulo.setStyle("-fx-font-size: 24px; -fx-text-fill: #545F79; -fx-font-weight: bold;");
+        lblSubtitulo.setStyle("-fx-font-size: 24px; -fx-text-fill: #4A5578; -fx-font-weight: bold;");
 
         lblInstruccion = new Label("Colócate frente al monitor a la distancia indicada.");
         lblInstruccion.getStyleClass().add("etiqueta-instruccion");
@@ -150,12 +150,12 @@ public class ControladorPantallaTest {
                 Platform.runLater(() -> {
                     if (posicionCorrecta) {
                         lblEstadoCamara.setText("🟢 Posición correcta. Distancia focal óptima.");
-                        lblEstadoCamara.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #27ae60;");
+                        lblEstadoCamara.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1F7A3A;");
                         btnIniciar.setDisable(false);
                         camaraValidada = true;
                     } else {
                         lblEstadoCamara.setText("🔴 Fuera de rango. Ajuste su posición a " + distanciaMetros + "m.");
-                        lblEstadoCamara.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #c0392b;");
+                        lblEstadoCamara.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #B42318;");
                         btnIniciar.setDisable(true);
                         camaraValidada = false;
                     }
@@ -178,7 +178,7 @@ public class ControladorPantallaTest {
         rootPantalla.setStyle("-fx-background-color: #FFFFFF;"); // Blanco puro para alto contraste
 
         Label lblIndicacionTest = new Label("Menciona en voz alta la letra que visualizas:");
-        lblIndicacionTest.setStyle("-fx-font-size: 28px; -fx-text-fill: #545F79;");
+        lblIndicacionTest.setStyle("-fx-font-size: 28px; -fx-text-fill: #4A5578;");
 
         lblOptotipo = new Label("E");
         lblOptotipo.setStyle("-fx-font-size: 150px; -fx-font-weight: bold; -fx-text-fill: black;");
@@ -256,7 +256,7 @@ public class ControladorPantallaTest {
 
             // MODIFICACIÓN 6: Pantalla de finalización con el estilo de la tarjeta
             StackPane fondoFin = new StackPane();
-            fondoFin.setStyle("-fx-background-color: #F6F8FC;");
+            fondoFin.setStyle("-fx-background-color: #FFFFFF;");
 
             VBox rootFin = new VBox(20);
             rootFin.setAlignment(Pos.CENTER);
@@ -267,7 +267,7 @@ public class ControladorPantallaTest {
 
             Label lblFin = new Label("¡Prueba Finalizada!");
             lblFin.getStyleClass().add("etiqueta-titulo");
-            lblFin.setStyle("-fx-text-fill: #27ae60;"); // Forzar color verde
+            lblFin.setStyle("-fx-text-fill: #1F7A3A;"); // Forzar color verde
 
             Label lblResumen = new Label("Resultado guardado en la base de datos local.\n\n" + recomendacion);
             lblResumen.setStyle("-fx-font-size: 20px; -fx-text-alignment: center; -fx-wrap-text: true;");

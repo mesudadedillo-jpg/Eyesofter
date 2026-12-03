@@ -50,6 +50,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
     // Componentes para actualizar dinámicamente el usuario en la esquina superior derecha
     @FXML private Label lblNombreUsuarioHeader;
     @FXML private Label lblInicialesHeader;
+    @FXML private Label lblRolPanel;
 
     private static final String VISTA_INICIAL = "DashboardAdministrativo";
     private static final int MAX_HISTORIAL = 20;
@@ -78,9 +79,15 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
     @FXML private void initialize() {
         cargar(ultimaSeccion, botonDe(ultimaSeccion));
 
-        // Sincronizar el usuario activo al cargar el panel por primera vez
-        String usuarioActual = ConfiguracionUsuarios.obtenerUsuarioPrincipal();
-        actualizarInformacionUsuario(usuarioActual);
+        // Quién tiene la sesión: la cuenta del portal (nombre y rol) o el usuario local del equipo.
+        com.eyesofter.config.SesionPortal.Cuenta cuenta = com.eyesofter.config.SesionPortal.actual();
+        if (cuenta != null) {
+            actualizarInformacionUsuario(cuenta.nombre().isBlank() ? cuenta.correo() : cuenta.nombre());
+            if (lblRolPanel != null) lblRolPanel.setText(cuenta.rolVisible() + " · cuenta EYESOFTER");
+        } else {
+            actualizarInformacionUsuario(ConfiguracionUsuarios.getUsuarioSesionActual());
+            if (lblRolPanel != null) lblRolPanel.setText("Usuario local del equipo");
+        }
 
         instalarAtajos();
     }
@@ -138,6 +145,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
         confirmacion.showAndWait().filter(respuesta -> respuesta == ButtonType.OK)
                 .ifPresent(respuesta -> {
                     ultimaSeccion = VISTA_INICIAL;
+                    com.eyesofter.config.SesionPortal.cerrar();
                     Navegador.mostrar(stage, "/fxml/Acceso.fxml", "EYESOFTER · Iniciar sesión");
                 });
     }
@@ -218,6 +226,8 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
         contenido.getChildren().setAll(pagina.nodo);
         seleccionarMenu(pagina.boton);
         InteraccionTablas.instalarEn(pagina.nodo);
+        // Cada sección entra con la misma animación suave que las tarjetas del portal.
+        if (!restaurarScroll) Animaciones.entrada(pagina.nodo);
         if (!"Ficha".equals(pagina.nombre)) ultimaSeccion = pagina.nombre;
         double v = restaurarScroll ? pagina.scrollV : 0;
         double h = restaurarScroll ? pagina.scrollH : 0;
@@ -334,8 +344,12 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
             lblNombreUsuarioHeader.setText(nuevoUsuario);
         }
 
-        if (lblInicialesHeader != null && nuevoUsuario.length() >= 2) {
-            lblInicialesHeader.setText(nuevoUsuario.substring(0, 2).toUpperCase());
+        // Iniciales: primera letra de las dos primeras palabras ("Enfermería Escolar" → "EE").
+        if (lblInicialesHeader != null) {
+            String[] partes = java.util.Arrays.stream(nuevoUsuario.trim().split("[\\s@._]+")).filter(p -> !p.isEmpty()).toArray(String[]::new);
+            String ini = partes.length >= 2 ? partes[0].substring(0, 1) + partes[1].substring(0, 1)
+                    : nuevoUsuario.substring(0, Math.min(2, nuevoUsuario.length()));
+            lblInicialesHeader.setText(ini.toUpperCase());
         }
     }
 

@@ -104,6 +104,9 @@ public final class ConfiguracionUsuarios {
         }
     }
 
+    /** Fallo del respaldo sin internet de las cuentas del portal (mismo contador y bloqueo). */
+    static synchronized void registrarFalloExterno(String nombreUsuario) { registrarFallo(normalizarUsuario(nombreUsuario)); }
+
     /** Convierte a hash cualquier contraseña o respuesta que siga en texto plano. */
     private static void migrarTextoPlano() {
         boolean cambio = false;
