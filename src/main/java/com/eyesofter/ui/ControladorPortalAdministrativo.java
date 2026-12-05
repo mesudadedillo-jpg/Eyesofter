@@ -92,6 +92,7 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
         columna(tablaAlumnos, "TUTOR", 200, ClienteSuite.AlumnoPortal::tutorNombre);
         columna(tablaAlumnos, "TELÉFONO", 120, ClienteSuite.AlumnoPortal::tutorTelefono);
         columna(tablaAlumnos, "SEGUIMIENTO", 300, ClienteSuite.AlumnoPortal::estadoSeguimiento);
+        columna(tablaAlumnos, "ENTRA A LA APP", 190, ClienteSuite.AlumnoPortal::accesoAppTexto);
         tablaGrupos.getSelectionModel().selectedItemProperty().addListener((o, a, g) -> { if (g != null) cargarGrupo(g); });
 
         actualizarAhora();

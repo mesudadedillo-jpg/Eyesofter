@@ -49,9 +49,22 @@ public final class ClienteSuite {
     public record AlumnoPortal(String matricula, String nombre, String apellidos, String nivel, String grado, String grupo,
                                String fechaNacimiento, boolean usaLentes,
                                String tutorNombre, String tutorTelefono, String tutorCorreo, String tutorParentesco,
-                               String ultimoTamizaje, String ultimoSemaforo, String casoAbierto) {
+                               String ultimoTamizaje, String ultimoSemaforo, String casoAbierto,
+                               String accesoApp) {
         public AlumnoPortal(String matricula, String nombre, String apellidos, String nivel, String grado, String grupo) {
-            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "");
+            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "", "");
+        }
+        /**
+         * Cómo entra a la app (a un menor nunca se le pide correo): con la cuenta de su tutor, con su
+         * propio usuario y contraseña, o no entra y lo ve todo su tutor. Vacío si el servidor es anterior.
+         */
+        public String accesoAppTexto() {
+            return switch (accesoApp == null ? "" : accesoApp) {
+                case "CUENTA_TUTOR" -> "Con la cuenta de su tutor";
+                case "CUENTA_PROPIA" -> "Cuenta propia (usuario)";
+                case "NINGUNO" -> "No entra (lo ve su tutor)";
+                default -> "";
+            };
         }
         public String nombreCompleto() { return (nombre + " " + apellidos).trim(); }
         public String gradoGrupo() { return grado + "° " + grupo + (nivel == null || nivel.isBlank() ? "" : " - " + nivel); }
@@ -315,7 +328,8 @@ public final class ClienteSuite {
                     texto(a, "nivel"), texto(a, "grado"), texto(a, "grupo"), texto(a, "fechaNacimiento"),
                     a.has("usaLentes") && !a.get("usaLentes").isJsonNull() && a.get("usaLentes").getAsBoolean(),
                     texto(a, "tutorNombre"), texto(a, "tutorTelefono"), texto(a, "tutorCorreo"), texto(a, "tutorParentesco"),
-                    texto(a, "ultimoTamizaje"), texto(a, "ultimoSemaforo"), texto(a, "casoAbierto")));
+                    texto(a, "ultimoTamizaje"), texto(a, "ultimoSemaforo"), texto(a, "casoAbierto"),
+                    texto(a, "accesoApp")));
         }
         return lista;
     }

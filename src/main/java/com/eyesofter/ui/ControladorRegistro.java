@@ -148,6 +148,7 @@ public class ControladorRegistro {
         }
         StringBuilder aviso = new StringBuilder("Datos tomados del portal. ").append(a.estadoSeguimiento()).append('.');
         if (a.usaLentes()) aviso.append(" Usa lentes: que haga la prueba con ellos puestos.");
+        if (!a.accesoAppTexto().isBlank()) aviso.append(" Entra a la app: ").append(a.accesoAppTexto().toLowerCase()).append('.');
         if (a.pendienteEspecialista()) aviso.append(" Recuerde a la familia acudir con el especialista; el resultado de hoy se agrega a su caso.");
         lblSeguimientoPortal.setText(aviso.toString());
         lblSeguimientoPortal.setVisible(true);
