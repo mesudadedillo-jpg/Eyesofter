@@ -391,14 +391,22 @@ public class GestorBaseDatos {
         return pacientes;
     }
 
+    /** Llave local del tutor cuando no se capturó su CURP: su teléfono (los hermanos lo comparten) o la CURP del alumno. */
+    public static String llaveTutorLocal(String curpAlumno, String telefono) {
+        String tel = telefono == null ? "" : telefono.replaceAll("\\D", "");
+        return tel.length() == 10 ? "TEL-" + tel : "T-" + (curpAlumno == null ? "" : curpAlumno.trim().toUpperCase());
+    }
+
     public static boolean registrarPacienteRapido(String curp, String nombre, String grado, String grupo,
                                                   String tutor, String telefono, String correo) {
         if (curp == null || curp.isBlank() || nombre == null || nombre.isBlank()) return false;
         curp = curp.trim().toUpperCase();
-        String curpTutor = tutor == null || tutor.isBlank() ? null : "T-" + curp.substring(Math.max(0, curp.length() - 4));
+        // Tutor opcional; si se captura, su llave local sale de su teléfono (los hermanos lo comparten).
+        String curpTutor = tutor == null || tutor.isBlank() ? null : llaveTutorLocal(curp, telefono);
+        java.time.LocalDate nacimiento = com.eyesofter.registro.Curp.fechaNacimiento(curp);
         try {
             if (curpTutor != null) registrarTutor(curpTutor, tutor.trim(), telefono == null ? "" : telefono.trim(), correo == null ? "" : correo.trim());
-            return registrarPaciente(curp, nombre.trim(), "", unirGradoGrupo(grado, grupo), curpTutor);
+            return registrarPaciente(curp, nombre.trim(), nacimiento == null ? "" : nacimiento.toString(), unirGradoGrupo(grado, grupo), curpTutor);
         } catch (Exception e) {
             return false;
         }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<!-- Datos en tiempo real de la cuenta del portal con la que se inició sesión (ControladorPortalAdministrativo). -->
+<VBox spacing="15" styleClass="pagina-admin" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.eyesofter.ui.ControladorPortalAdministrativo"><padding><Insets top="24" right="30" bottom="26" left="30"/></padding><children>
+ <HBox alignment="CENTER_LEFT" spacing="10"><VBox spacing="3"><Label text="Portal en vivo" styleClass="titulo-admin"/><Label fx:id="lblCuenta" text="Lo mismo que esta cuenta ve en el portal web y en la app, actualizado cada 5 segundos." styleClass="subtitulo-admin" wrapText="true"/></VBox><Region HBox.hgrow="ALWAYS"/><Button text="⟳ Actualizar" onAction="#reintentar" styleClass="boton-secundario"/></HBox>
+ <Label fx:id="lblEstado" text="Conectando con el portal…" styleClass="etiqueta-subtitulo" wrapText="true"/>
+ <HBox spacing="14">
+  <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta-admin"><Label text="AVISOS SIN LEER" styleClass="etiqueta-kpi"/><Label fx:id="lblNoLeidas" text="–" styleClass="valor-kpi"/><Label text="bandeja de la cuenta" styleClass="etiqueta-subtitulo"/></VBox>
+  <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta-admin"><Label text="TAMIZAJES EN EL PORTAL" styleClass="etiqueta-kpi"/><Label fx:id="lblTamizajes" text="–" styleClass="valor-kpi"/><Label text="más recientes de sus escuelas" styleClass="etiqueta-subtitulo"/></VBox>
+  <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta-admin"><Label text="TUTORES SIN LEER" styleClass="etiqueta-kpi"/><Label fx:id="lblSinLeer" text="–" styleClass="valor-kpi"/><Label text="resultados aún no abiertos" styleClass="etiqueta-subtitulo"/></VBox>
+  <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta-admin"><Label text="COMPROBANTES" styleClass="etiqueta-kpi"/><Label fx:id="lblComprobantes" text="–" styleClass="valor-kpi"/><Label text="pendientes de revisar" styleClass="etiqueta-subtitulo"/></VBox>
+ </HBox>
+ <TabPane fx:id="pestanas" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+  <Tab text="Grupos y alumnos"><VBox spacing="6"><padding><Insets top="8"/></padding><Label fx:id="lblGrupos" text="Cargando grupos de la escuela…" styleClass="etiqueta-subtitulo" wrapText="true"/><SplitPane dividerPositions="0.34" VBox.vgrow="ALWAYS"><items><TableView fx:id="tablaGrupos"/><TableView fx:id="tablaAlumnos"/></items></SplitPane></VBox></Tab>
+  <Tab text="Avisos"><VBox spacing="6"><padding><Insets top="8"/></padding><Label text="Doble clic en un aviso para marcarlo como leído (también en el portal y la app)." styleClass="etiqueta-subtitulo"/><TableView fx:id="tablaAvisos" VBox.vgrow="ALWAYS"/></VBox></Tab>
+  <Tab text="Tamizajes"><VBox spacing="6"><padding><Insets top="8"/></padding><TableView fx:id="tablaTamizajes" VBox.vgrow="ALWAYS"/></VBox></Tab>
+  <Tab text="Seguimiento de tutores"><VBox spacing="6"><padding><Insets top="8"/></padding><TableView fx:id="tablaSeguimiento" VBox.vgrow="ALWAYS"/></VBox></Tab>
+  <Tab text="Comprobantes"><VBox spacing="6"><padding><Insets top="8"/></padding><Label text="Se revisan en el portal web o en la app (Enfermería)." styleClass="etiqueta-subtitulo"/><TableView fx:id="tablaComprobantes" VBox.vgrow="ALWAYS"/></VBox></Tab>
+ </TabPane>
+</children></VBox>

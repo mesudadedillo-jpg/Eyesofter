@@ -49,9 +49,22 @@ public final class ClienteSuite {
     public record AlumnoPortal(String matricula, String nombre, String apellidos, String nivel, String grado, String grupo,
                                String fechaNacimiento, boolean usaLentes,
                                String tutorNombre, String tutorTelefono, String tutorCorreo, String tutorParentesco,
-                               String ultimoTamizaje, String ultimoSemaforo, String casoAbierto) {
+                               String ultimoTamizaje, String ultimoSemaforo, String casoAbierto,
+                               String accesoApp, String curp) {
         public AlumnoPortal(String matricula, String nombre, String apellidos, String nivel, String grado, String grupo) {
-            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "");
+            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "", "", "");
+        }
+        /**
+         * Cómo entra a la app (a un menor nunca se le pide correo): con la cuenta de su tutor, con su
+         * propio usuario y contraseña, o no entra y lo ve todo su tutor. Vacío si el servidor es anterior.
+         */
+        public String accesoAppTexto() {
+            return switch (accesoApp == null ? "" : accesoApp) {
+                case "CUENTA_TUTOR" -> "Con la cuenta de su tutor";
+                case "CUENTA_PROPIA" -> "Cuenta propia (usuario)";
+                case "NINGUNO" -> "No entra (lo ve su tutor)";
+                default -> "";
+            };
         }
         public String nombreCompleto() { return (nombre + " " + apellidos).trim(); }
         public String gradoGrupo() { return grado + "° " + grupo + (nivel == null || nivel.isBlank() ? "" : " - " + nivel); }
@@ -173,6 +186,39 @@ public final class ClienteSuite {
         }
     }
 
+    /**
+     * GET con el token de la SESIÓN de la cuenta del portal (no el del equipo): las rutas de la
+     * app (bandeja, tamizajes, seguimiento, comprobantes) con lo que esa cuenta ve en la web.
+     */
+    public static Respuesta conSesion(String tokenSesion, String ruta) {
+        try { return enviarConSesion(peticion(ruta).GET(), tokenSesion); }
+        catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
+    /** POST sin cuerpo con el token de la sesión (p. ej. marcar un aviso como leído). */
+    public static Respuesta postConSesion(String tokenSesion, String ruta) {
+        try { return enviarConSesion(peticion(ruta).POST(HttpRequest.BodyPublishers.noBody()), tokenSesion); }
+        catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
+    private static Respuesta enviarConSesion(HttpRequest.Builder b, String tokenSesion) {
+        if (tokenSesion == null || tokenSesion.isBlank()) return new Respuesta(401, "{\"error\":\"Sin sesión del portal\"}");
+        return enviar(b.header("Authorization", "Bearer " + tokenSesion), false);
+    }
+
+    /**
+     * {@code POST /api/escritorio/vinculaciones/sesion}: vincula ESTE equipo con la cuenta que ya
+     * inició sesión (sin abrir el navegador). 200 trae {@code token}, {@code usuario}, {@code equipo}.
+     */
+    public static Respuesta vincularConSesion(String tokenSesion, String nombreEquipo) {
+        JsonObject o = new JsonObject();
+        o.addProperty("equipo", nombreEquipo == null ? "" : nombreEquipo);
+        try {
+            return enviarConSesion(peticion("/api/escritorio/vinculaciones/sesion").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(o.toString(), StandardCharsets.UTF_8)), tokenSesion);
+        } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
     /** {@code GET /api/escritorio/equipo}: ¿sigue vinculado este equipo? ¿quién lo autorizó? */
     public static Respuesta equipo() {
         try { return enviar(peticion("/api/escritorio/equipo").GET()); }
@@ -216,6 +262,14 @@ public final class ClienteSuite {
         } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
     }
 
+    /** {@code POST /api/escritorio/alumnos}: registra en el portal al alumno capturado aquí (por CURP, tutor opcional). */
+    public static Respuesta registrarAlumno(String json) {
+        try {
+            return enviar(peticion("/api/escritorio/alumnos").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)));
+        } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
     /** {@code POST /api/escritorio/incidencias} (C-RFNN-03): avisa a Enfermería que la sincronización falla. */
     public static Respuesta reportarIncidencia(String mensaje, int pendientes, String desdeIso) {
         JsonObject o = new JsonObject();
@@ -236,7 +290,7 @@ public final class ClienteSuite {
         String q = URLEncoder.encode(limpio, StandardCharsets.UTF_8);
         Respuesta r = enviar(peticion("/api/escritorio/alumnos?q=" + q).GET());
         if (!r.exito()) throw new IllegalStateException(equipoNoVinculado(r)
-                ? "Este equipo no está vinculado. Vincúlelo en Configuración → Conexión con EYESOFTER Suite." : r.mensajeError());
+                ? "Este equipo no está conectado a la escuela. Cierre sesión y entre con su correo del portal, o conéctelo en Configuración → Conexión con EYESOFTER Suite." : r.mensajeError());
         return alumnosDe(r);
     }
 
@@ -262,7 +316,7 @@ public final class ClienteSuite {
     }
 
     private static String errorConsulta(Respuesta r) {
-        if (equipoNoVinculado(r)) return "Este equipo no está vinculado. Vincúlelo en Configuración → Conexión con EYESOFTER Suite.";
+        if (equipoNoVinculado(r)) return "Este equipo no está conectado a la escuela. Cierre sesión y entre con su correo del portal, o conéctelo en Configuración → Conexión con EYESOFTER Suite.";
         if (r.codigo() == 404) return "El servidor de la Suite aún no tiene esta función. Pida que lo actualicen.";
         return r.mensajeError();
     }
@@ -282,7 +336,8 @@ public final class ClienteSuite {
                     texto(a, "nivel"), texto(a, "grado"), texto(a, "grupo"), texto(a, "fechaNacimiento"),
                     a.has("usaLentes") && !a.get("usaLentes").isJsonNull() && a.get("usaLentes").getAsBoolean(),
                     texto(a, "tutorNombre"), texto(a, "tutorTelefono"), texto(a, "tutorCorreo"), texto(a, "tutorParentesco"),
-                    texto(a, "ultimoTamizaje"), texto(a, "ultimoSemaforo"), texto(a, "casoAbierto")));
+                    texto(a, "ultimoTamizaje"), texto(a, "ultimoSemaforo"), texto(a, "casoAbierto"),
+                    texto(a, "accesoApp"), texto(a, "curp")));
         }
         return lista;
     }

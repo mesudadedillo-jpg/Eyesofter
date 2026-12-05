@@ -5,6 +5,7 @@ import com.eyesofter.config.AppConfig;
 import com.eyesofter.db.AlumnosSuite;
 import com.eyesofter.db.GestorBaseDatos;
 import com.eyesofter.db.TamizajesSuite;
+import com.eyesofter.registro.Curp;
 import com.google.gson.JsonObject;
 
 import java.sql.Connection;
@@ -34,6 +35,8 @@ import java.util.concurrent.TimeUnit;
  *       Enfermería con {@code POST /api/escritorio/incidencias} (como máximo una vez por hora).</li>
  *   <li><b>C-RC-11</b>: el folio se genera una sola vez y el servidor es idempotente
  *       por folio, así que un reintento nunca duplica ni altera el tamizaje.</li>
+ *   <li>Si el alumno tiene CURP, antes se registra en el portal con {@code POST /api/escritorio/alumnos}
+ *       (tutor opcional); el portal responde su matrícula y ya no hace falta capturarla.</li>
  *   <li>Los errores de datos (400, o 422 por matrícula desconocida) no se reintentan solos:
  *       se muestran al operador para corregir la matrícula y reenviar.</li>
  * </ul>
@@ -114,6 +117,17 @@ public final class ColaSincronizacion {
             System.err.println("[SYNC] No se pudo guardar la matrícula: " + e.getMessage());
         }
         despertar();
+    }
+
+    /** Guarda la matrícula que asignó el portal (sin despertar la cola: ya se está procesando). */
+    private static void recordarMatricula(String curp, String matricula) {
+        try (Connection c = GestorBaseDatos.abrirConexion();
+             PreparedStatement p = c.prepareStatement("INSERT INTO paciente_matricula(curp, matricula) VALUES(?, ?) " +
+                     "ON CONFLICT(curp) DO UPDATE SET matricula = excluded.matricula")) {
+            p.setString(1, curp); p.setString(2, matricula.trim().toUpperCase(Locale.ROOT)); p.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("[SYNC] No se pudo guardar la matrícula: " + e.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------
@@ -353,6 +367,25 @@ public final class ColaSincronizacion {
         int intentos = Integer.parseInt(f[7]) + 1;
         if (AlumnosSuite.activa()) { enviarDirecto(f, intentos); return; }
         String matricula = obtenerMatricula(curp);
+        // Con CURP, el alumno se registra (o se completa: CURP y tutor que faltaban) en el portal antes de
+        // mandar el resultado. Así ya no hace falta darlo de alta antes en el portal ni capturar su matrícula.
+        if (Curp.esValida(curp)) {
+            AltaAlumnoPortal.Resultado alta = AltaAlumnoPortal.registrar(curp, matricula);
+            if (alta.listo()) {
+                if (!alta.matricula().equalsIgnoreCase(matricula)) recordarMatricula(curp, alta.matricula());
+                matricula = alta.matricula();
+            } else if (matricula.isBlank()) {
+                if (alta.reintentar()) {
+                    long espera = Math.min(ESPERA_MAXIMA_MS, ESPERA_BASE_MS << Math.min(10, intentos - 1));
+                    marcar(folio, Estado.PENDIENTE, intentos, System.currentTimeMillis() + espera, alta.motivo(), null);
+                    ultimoResultado = alta.motivo() + " Se reintentará solo.";
+                } else {
+                    marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, alta.motivo(), null);
+                    ultimoResultado = alta.motivo();
+                }
+                return;
+            }
+        }
         if (matricula.isBlank()) {
             marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, "Falta la matrícula del portal para este alumno.", null);
             return;

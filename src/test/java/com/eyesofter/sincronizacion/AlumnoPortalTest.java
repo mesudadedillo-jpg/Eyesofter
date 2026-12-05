@@ -12,7 +12,7 @@ class AlumnoPortalTest {
     void leeAlumnoCompletoConTutorYSeguimiento() {
         String json = "[{\"matricula\":\"A001\",\"nombre\":\"Ana\",\"apellidos\":\"López\",\"nivel\":\"Primaria\",\"grado\":3,\"grupo\":\"B\","
                 + "\"fechaNacimiento\":\"2017-03-01\",\"usaLentes\":true,\"tutorNombre\":\"María López\",\"tutorTelefono\":\"7751110000\","
-                + "\"tutorCorreo\":\"tutor@eyesofter.mx\",\"ultimoTamizaje\":\"2026-09-10\",\"ultimoSemaforo\":\"Rojo\",\"casoAbierto\":\"Abierto\"}]";
+                + "\"tutorCorreo\":\"tutor@eyesofter.mx\",\"ultimoTamizaje\":\"2026-09-10\",\"ultimoSemaforo\":\"Rojo\",\"casoAbierto\":\"Abierto\",\"accesoApp\":\"CUENTA_TUTOR\"}]";
         List<ClienteSuite.AlumnoPortal> lista = ClienteSuite.alumnosDe(new ClienteSuite.Respuesta(200, json));
         ClienteSuite.AlumnoPortal a = lista.get(0);
         assertEquals("Ana López", a.nombreCompleto());
@@ -21,6 +21,7 @@ class AlumnoPortalTest {
         assertEquals("María López", a.tutorNombre());
         assertTrue(a.pendienteEspecialista());
         assertTrue(a.estadoSeguimiento().contains("especialista"));
+        assertEquals("Con la cuenta de su tutor", a.accesoAppTexto());
     }
 
     @Test
@@ -30,5 +31,6 @@ class AlumnoPortalTest {
         assertEquals("", a.tutorNombre());
         assertFalse(a.pendienteEspecialista());
         assertEquals("Sin tamizaje", a.estadoSeguimiento());
+        assertEquals("", a.accesoAppTexto());
     }
 }

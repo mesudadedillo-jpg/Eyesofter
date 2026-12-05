@@ -116,9 +116,9 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         campos.addRow(2, new Label("Grupo escolar"), grupoEscolar);
         campos.addRow(3, new Label("Grado"), grado);
         campos.addRow(4, new Label("Grupo"), grupo);
-        campos.addRow(5, new Label("Nombre de tutor"), tutor);
-        campos.addRow(6, new Label("Teléfono"), telefono);
-        campos.addRow(7, new Label("Correo electrónico"), correo);
+        campos.addRow(5, new Label("Tutor (opcional)"), tutor);
+        campos.addRow(6, new Label("Teléfono de contacto (del tutor)"), telefono);
+        campos.addRow(7, new Label("Correo de contacto (del tutor)"), correo);
         dialogo.getDialogPane().setContent(campos);
 
         ButtonType agregar = new ButtonType("Agregar paciente", ButtonBar.ButtonData.OK_DONE);
@@ -127,8 +127,10 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         dialogo.getDialogPane().setMinWidth(580);
 
         dialogo.showAndWait().filter(r -> r == agregar).ifPresent(r -> {
-            if (curp.getText().isBlank() || nombre.getText().isBlank()) {
-                aviso(Alert.AlertType.WARNING, "Datos incompletos", "La CURP y el nombre completo son obligatorios.");
+            String problema = ControladorRegistro.validar(com.eyesofter.registro.Curp.normalizar(curp.getText()), nombre.getText(), null,
+                    tutor.getText(), telefono.getText(), false);
+            if (problema != null) {
+                aviso(Alert.AlertType.WARNING, "Revise los datos", problema);
                 return;
             }
             boolean guardado = GestorBaseDatos.registrarPacienteRapido(curp.getText(), nombre.getText(), grado.getText(), grupo.getText(), tutor.getText(), telefono.getText(), correo.getText());
