@@ -190,11 +190,14 @@ public class GestorBaseDatos {
             pstmt.setString(5, curpTutor != null && !curpTutor.isBlank() ? curpTutor.trim().toUpperCase() : null);
             boolean guardado = pstmt.executeUpdate() > 0;
             if (guardado) vincularGrupoPorEtiqueta(conn, curpNorm, gradoGrupo);
-            return guardado;
+            if (!guardado) return false;
         } catch (Exception e) {
             System.err.println("[DB ERROR]: No se pudo registrar el paciente: " + e.getMessage());
             return false;
         }
+        // Conexión directa (fase 2): el mismo paciente se guarda en el portal. Si falla, el motivo
+        // queda en AlumnosSuite.getUltimoMensaje() para que la pantalla lo muestre.
+        return AlumnosSuite.subirPaciente(curp).ok();
     }
 
     /**
@@ -228,11 +231,13 @@ public class GestorBaseDatos {
             pstmt.setString(3, nuevoGradoGrupo != null ? nuevoGradoGrupo.trim() : "");
             pstmt.setString(4, nuevoCurpTutor != null && !nuevoCurpTutor.isBlank() ? nuevoCurpTutor.trim().toUpperCase() : null);
             pstmt.setString(5, curpOriginal.trim().toUpperCase());
-            return pstmt.executeUpdate() > 0;
+            if (pstmt.executeUpdate() == 0) return false;
         } catch (Exception e) {
             System.err.println("[DB ERROR]: No se pudo actualizar el paciente: " + e.getMessage());
             return false;
         }
+        // Conexión directa (fase 2): la edición también se guarda en el portal.
+        return AlumnosSuite.subirPaciente(curpOriginal).ok();
     }
 
     /**
@@ -245,6 +250,10 @@ public class GestorBaseDatos {
     public static boolean eliminarPaciente(String curp) {
         if (curp == null || curp.isBlank()) return false;
         String curpNorm = curp.trim().toUpperCase();
+
+        // 0. Conexión directa (fase 2): primero en el portal. Si allá tiene historial no se borra
+        //    en ningún lado (si solo se borrara aquí, la descarga automática lo volvería a traer).
+        if (!AlumnosSuite.eliminarAlumno(curpNorm).ok()) return false;
 
         // 1. Eliminar citas de la agenda JSON
         try {
@@ -425,15 +434,19 @@ public class GestorBaseDatos {
             pstmt.setString(2, telefono != null ? telefono.trim() : "");
             pstmt.setString(3, correo != null ? correo.trim() : "");
             pstmt.setString(4, curp.trim().toUpperCase());
-            return pstmt.executeUpdate() > 0;
+            if (pstmt.executeUpdate() == 0) return false;
         } catch (Exception e) {
             System.err.println("[DB ERROR]: No se pudo actualizar el tutor: " + e.getMessage());
             return false;
         }
+        // Conexión directa (fase 2): si el tutor ya está en el portal, se actualiza allá también.
+        return AlumnosSuite.subirTutor(curp).ok();
     }
 
     public static boolean eliminarTutor(String curp) {
         if (curp == null || curp.isBlank()) return false;
+        // Conexión directa (fase 2): primero en el portal; si allá aún tiene alumnos, no se borra.
+        if (!AlumnosSuite.eliminarTutor(curp).ok()) return false;
         String sql = "DELETE FROM tutor WHERE curp = ?";
         try (Connection conn = abrirConexion();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {

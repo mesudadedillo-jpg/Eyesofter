@@ -62,6 +62,14 @@
             <version>3.54.1.0</version>
         </dependency>
 
+        <!-- Driver de PostgreSQL: conexión directa a la base de EYESOFTER Suite en Railway
+             (la misma que usan el portal web y la app móvil). -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+        </dependency>
+
         <!-- Apache PDFBox para Reportes PDF. Se queda en la rama 2.0.x: la 3.x cambia la forma de abrir y guardar documentos. -->
         <dependency>
             <groupId>org.apache.pdfbox</groupId>

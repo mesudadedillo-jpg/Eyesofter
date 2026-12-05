@@ -24,6 +24,8 @@ public class ControladorConfiguracionAdministrativo implements VistaAdministrati
     @FXML private void initialize() {
         // Conexión con el portal: va después de la tarjeta de cuenta.
         if (contenedorTarjetas != null) contenedorTarjetas.getChildren().add(Math.min(2, contenedorTarjetas.getChildren().size()), TarjetaConexionSuite.crear());
+        // Conexión directa a la base PostgreSQL del portal: justo después de la tarjeta anterior.
+        if (contenedorTarjetas != null) contenedorTarjetas.getChildren().add(Math.min(3, contenedorTarjetas.getChildren().size()), TarjetaBaseDatosSuite.crear());
         usuarioActivo = ConfiguracionUsuarios.obtenerUsuarioPrincipal();
         lblUsuario.setText(usuarioActivo);
         // Windows puede tardar (o bloquearse) al consultar un controlador de audio.

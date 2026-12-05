@@ -89,6 +89,9 @@ final class TarjetaConexionSuite {
         Button matricula = new Button("Corregir matrícula del seleccionado");
         matricula.getStyleClass().add("boton-secundario");
         matricula.disableProperty().bind(tabla.getSelectionModel().selectedItemProperty().isNull());
+        // Fase 4: manda al portal las evaluaciones que se hicieron antes de tener conexión.
+        Button anteriores = new Button("Enviar tamizajes anteriores");
+        anteriores.getStyleClass().add("boton-secundario");
 
         Runnable refrescar = () -> {
             Thread t = new Thread(() -> {
@@ -165,6 +168,22 @@ final class TarjetaConexionSuite {
             t.start();
         });
         reintentar.setOnAction(e -> { ColaSincronizacion.reintentarTodo(); estado.setText("Reintentando…"); refrescar.run(); });
+        anteriores.setOnAction(e -> {
+            anteriores.setDisable(true);
+            estado.setText("Buscando evaluaciones que nunca se enviaron…");
+            // En un hilo aparte para no congelar la pantalla mientras se lee el historial.
+            Thread t = new Thread(() -> {
+                int n = ColaSincronizacion.encolarAnteriores();
+                Platform.runLater(() -> {
+                    anteriores.setDisable(false);
+                    estado.setText(n == 0 ? "No hay evaluaciones anteriores pendientes de enviar."
+                            : "Se agregaron " + n + " evaluación(es) anteriores a la cola. Se enviarán en unos segundos.");
+                    refrescar.run();
+                });
+            }, "encolar-anteriores");
+            t.setDaemon(true);
+            t.start();
+        });
         matricula.setOnAction(e -> {
             var sel = tabla.getSelectionModel().getSelectedItem();
             if (sel == null) return;
@@ -173,7 +192,7 @@ final class TarjetaConexionSuite {
 
         HBox acciones = new HBox(10, probar, desvincular, vincular);
         acciones.setAlignment(Pos.CENTER_RIGHT);
-        HBox accionesCola = new HBox(10, reintentar, matricula);
+        HBox accionesCola = new HBox(10, reintentar, anteriores, matricula);
         accionesCola.setAlignment(Pos.CENTER_LEFT);
         Label tituloCola = new Label("Envíos al portal");
         tituloCola.getStyleClass().add("etiqueta-kpi");

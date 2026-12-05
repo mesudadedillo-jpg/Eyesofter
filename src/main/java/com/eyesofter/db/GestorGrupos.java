@@ -196,6 +196,13 @@ public final class GestorGrupos {
 
     /** Registra un grupo. Devuelve su id. Lanza IllegalArgumentException con un mensaje para mostrar. */
     public static int crear(String nivel, int grado, String letra, String ciclo, String docente) {
+        int id = crearLocal(nivel, grado, letra, ciclo, docente);
+        // Conexión directa (fase 3): el grupo nuevo también se registra en el portal.
+        if (id > 0) GruposSuite.subirGrupos(List.of(id));
+        return id;
+    }
+
+    private static int crearLocal(String nivel, int grado, String letra, String ciclo, String docente) {
         String error = validar(nivel, grado, letra, ciclo);
         if (error != null) throw new IllegalArgumentException(error);
         String l = letra.trim().toUpperCase(Locale.ROOT);
@@ -221,6 +228,11 @@ public final class GestorGrupos {
 
     /** Cambia los datos del grupo; sus pacientes se actualizan con él. */
     public static void actualizar(int idGrupo, String nivel, int grado, String letra, String ciclo, String docente) {
+        actualizarLocal(idGrupo, nivel, grado, letra, ciclo, docente);
+        GruposSuite.subirGrupos(List.of(idGrupo)); // fase 3: el grupo y sus alumnos cambian también en el portal
+    }
+
+    private static void actualizarLocal(int idGrupo, String nivel, int grado, String letra, String ciclo, String docente) {
         String error = validar(nivel, grado, letra, ciclo);
         if (error != null) throw new IllegalArgumentException(error);
         String l = letra.trim().toUpperCase(Locale.ROOT);
@@ -256,6 +268,8 @@ public final class GestorGrupos {
 
     /** Elimina el grupo; sus pacientes NO se borran: quedan sin grupo con su grado actual. */
     public static boolean eliminar(int idGrupo) {
+        // Fase 3: primero en el portal; si no responde, no se borra aquí (si no, volvería con la descarga).
+        if (!GruposSuite.eliminarGrupo(idGrupo)) return false;
         try (Connection c = GestorBaseDatos.abrirConexion()) {
             c.setAutoCommit(false);
             try (PreparedStatement q = c.prepareStatement("UPDATE paciente SET id_grupo = NULL WHERE id_grupo = ?");
@@ -280,6 +294,12 @@ public final class GestorGrupos {
 
     /** Inscribe pacientes en el grupo (si estaban en otro, se cambian). Devuelve cuántos se movieron. */
     public static int inscribir(int idGrupo, List<String> curps) {
+        int n = inscribirLocal(idGrupo, curps);
+        if (n > 0) GruposSuite.subirGrupos(List.of(idGrupo)); // fase 3: la inscripción también en el portal
+        return n;
+    }
+
+    private static int inscribirLocal(int idGrupo, List<String> curps) {
         if (curps == null || curps.isEmpty()) return 0;
         try (Connection c = GestorBaseDatos.abrirConexion()) {
             GrupoInfo g = buscar(c, idGrupo);
@@ -313,10 +333,12 @@ public final class GestorGrupos {
         try (Connection c = GestorBaseDatos.abrirConexion();
              PreparedStatement p = c.prepareStatement("UPDATE paciente SET id_grupo = NULL WHERE curp = ?")) {
             p.setString(1, curp.trim().toUpperCase(Locale.ROOT));
-            return p.executeUpdate() > 0;
+            if (p.executeUpdate() == 0) return false;
         } catch (Exception e) {
             return false;
         }
+        GruposSuite.quitarAlumno(curp); // fase 3: también sale del grupo en el portal
+        return true;
     }
 
     // =========================================================================
@@ -324,7 +346,11 @@ public final class GestorGrupos {
     // =========================================================================
 
     /** Pasa de año un grupo: sube un grado con sus pacientes; en el último grado, egresa. */
-    public static Resultado promover(int idGrupo) { return promover(idGrupo, LocalDateTime.now()); }
+    public static Resultado promover(int idGrupo) {
+        Resultado r = promover(idGrupo, LocalDateTime.now());
+        if (r.exito()) GruposSuite.subirGrupos(List.of(idGrupo)); // fase 3: pasar de año también en el portal
+        return r;
+    }
 
     static Resultado promover(int idGrupo, LocalDateTime ahora) {
         try (Connection c = GestorBaseDatos.abrirConexion()) {
@@ -351,7 +377,25 @@ public final class GestorGrupos {
      * Pasa de año TODOS los grupos activos (o los de un nivel). Va del grado más alto al más
      * bajo para que el 6° A egrese antes de que el 5° A ocupe su lugar. Es todo o nada.
      */
-    public static Resultado promoverTodos(String nivel) { return promoverTodos(nivel, LocalDateTime.now()); }
+    public static Resultado promoverTodos(String nivel) {
+        // Se anota el orden ANTES de pasar de año (del grado más alto al más bajo): en ese mismo
+        // orden se sube al portal, para que el 6° A egrese antes de que el 5° A tome su lugar.
+        List<Integer> orden = ordenPromocion(nivel);
+        Resultado r = promoverTodos(nivel, LocalDateTime.now());
+        if (r.exito()) GruposSuite.subirGrupos(orden);
+        return r;
+    }
+
+    private static List<Integer> ordenPromocion(String nivel) {
+        List<GrupoInfo> grupos = new ArrayList<>();
+        for (GrupoInfo g : listar(true)) if (nivel == null || nivel.isBlank() || nivel.equalsIgnoreCase(g.nivel())) grupos.add(g);
+        grupos.sort((a, b) -> a.nivel().equalsIgnoreCase(b.nivel())
+                ? (a.grado() != b.grado() ? Integer.compare(b.grado(), a.grado()) : a.letra().compareTo(b.letra()))
+                : a.nivel().compareToIgnoreCase(b.nivel()));
+        List<Integer> ids = new ArrayList<>();
+        for (GrupoInfo g : grupos) ids.add(g.id());
+        return ids;
+    }
 
     static Resultado promoverTodos(String nivel, LocalDateTime ahora) {
         List<GrupoInfo> grupos = new ArrayList<>();

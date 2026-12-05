@@ -2,7 +2,9 @@ package com.eyesofter.sincronizacion;
 
 import com.eyesofter.clinica.ResultadoClinico;
 import com.eyesofter.config.AppConfig;
+import com.eyesofter.db.AlumnosSuite;
 import com.eyesofter.db.GestorBaseDatos;
+import com.eyesofter.db.TamizajesSuite;
 import com.google.gson.JsonObject;
 
 import java.sql.Connection;
@@ -185,6 +187,110 @@ public final class ColaSincronizacion {
     }
 
     // ------------------------------------------------------------------
+    // Tamizajes anteriores (los que se hicieron antes de conectar con el portal)
+    // ------------------------------------------------------------------
+
+    /**
+     * Mete a la cola las evaluaciones guardadas en este equipo que nunca se enviaron al portal.
+     * Devuelve cuántas se agregaron.
+     *
+     * <ul>
+     *   <li>El folio sale de la CURP y la fecha/hora de la evaluación ({@code ESC-H-} + 12 caracteres de un
+     *       resumen SHA-256). Siempre da el mismo folio para la misma evaluación, así que presionar el botón
+     *       dos veces no duplica nada (ni aquí ni en el portal).</li>
+     *   <li>Se salta una evaluación si ese alumno ya tiene en la cola un envío del mismo día
+     *       (la evaluación en vivo ya se encoló con su propio folio).</li>
+     * </ul>
+     */
+    public static int encolarAnteriores() {
+        asegurarTablas();
+        int agregadas = 0;
+        try (Connection c = GestorBaseDatos.abrirConexion()) {
+            for (GestorBaseDatos.EvaluacionInfo e : GestorBaseDatos.obtenerHistorialEvaluaciones()) {
+                if (e.curpPaciente == null || e.fechaHora == null || e.fechaHora.length() < 10) continue;
+                String fecha = e.fechaHora.substring(0, 10);
+                try { LocalDate.parse(fecha); } catch (RuntimeException ex) { continue; }
+                try (PreparedStatement p = c.prepareStatement(
+                        "SELECT 1 FROM envio_tamizaje WHERE curp_paciente = ? AND fecha = ? LIMIT 1")) {
+                    p.setString(1, e.curpPaciente);
+                    p.setString(2, fecha);
+                    try (ResultSet r = p.executeQuery()) { if (r.next()) continue; }
+                }
+                try (PreparedStatement p = c.prepareStatement("INSERT OR IGNORE INTO envio_tamizaje(folio, curp_paciente, fecha, "
+                        + "semaforo, agudeza_od, agudeza_oi, observaciones, creado_en) VALUES(?,?,?,?,?,?,?,?)")) {
+                    p.setString(1, folioHistorico(e.curpPaciente, e.fechaHora));
+                    p.setString(2, e.curpPaciente);
+                    p.setString(3, fecha);
+                    p.setString(4, semaforoGuardado(e.recomendacion, e.logmarDer, e.logmarIzq, e.ishiharaRespuestasDeficiencia));
+                    p.setString(5, snellen(e.snellenDer));
+                    p.setString(6, snellen(e.snellenIzq));
+                    p.setString(7, observacionesGuardadas(e));
+                    p.setString(8, Instant.now().toString());
+                    agregadas += p.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[SYNC] No se pudieron encolar los tamizajes anteriores: " + e.getMessage());
+        }
+        if (agregadas > 0) despertar();
+        return agregadas;
+    }
+
+    /** Folio fijo para una evaluación guardada: mismo dato de entrada → mismo folio. */
+    static String folioHistorico(String curp, String fechaHora) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest((curp.trim().toUpperCase(Locale.ROOT) + "|" + fechaHora).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return "ESC-H-" + java.util.HexFormat.of().withUpperCase().formatHex(h).substring(0, 12);
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /**
+     * Semáforo de una evaluación ya guardada. La base local no guarda la prioridad, pero sí el texto de
+     * la recomendación, que sale de la prioridad ({@code ResultadoClinico.getRecomendacion}); por eso se
+     * reconoce por su inicio. Si la recomendación se editó a mano, se calcula con los LogMAR guardados.
+     */
+    static String semaforoGuardado(String recomendacion, Double logmarDer, Double logmarIzq, int respuestasDeficiencia) {
+        if (recomendacion != null) {
+            String r = recomendacion.trim();
+            if (r.startsWith("Se detectó una agudeza visual marcadamente reducida")) return "ROJO";
+            if (r.startsWith("Se identificaron hallazgos") || r.startsWith("El tamizaje no es concluyente")
+                    || r.startsWith("El tamiz cromático")) return "AMARILLO";
+            if (r.startsWith("No se identificaron banderas")) return "VERDE";
+        }
+        // SUPOSICIÓN: regla simplificada (sin la edad ni el límite de pantalla, que no siempre están guardados):
+        // LogMAR ≥ 0.8 → rojo; ≥ 0.3, diferencia entre ojos ≥ 0.2 o prueba de colores con hallazgos → amarillo.
+        double peor = Math.max(logmarDer == null ? -1 : logmarDer, logmarIzq == null ? -1 : logmarIzq);
+        if (peor >= ResultadoClinico.LOGMAR_MARCADAMENTE_REDUCIDA - 1e-9) return "ROJO";
+        boolean asimetria = logmarDer != null && logmarIzq != null
+                && Math.abs(logmarDer - logmarIzq) >= ResultadoClinico.UMBRAL_ASIMETRIA_LINEAS * 0.1 - 1e-9;
+        if (peor >= ResultadoClinico.LOGMAR_REDUCIDA - 1e-9 || asimetria
+                || respuestasDeficiencia >= ResultadoClinico.UMBRAL_RESPUESTAS_DEFICIENCIA_COLOR) return "AMARILLO";
+        return "VERDE";
+    }
+
+    private static String snellen(String s) { return s != null && s.matches("20/\\d{1,3}") ? s : null; }
+
+    /** Observaciones en lenguaje claro, igual de sencillas que las de {@link #observaciones(ResultadoClinico)}. */
+    private static String observacionesGuardadas(GestorBaseDatos.EvaluacionInfo e) {
+        List<String> partes = new ArrayList<>();
+        if (e.snellenAo != null) partes.add("con ambos ojos " + e.snellenAo);
+        if (e.snellenDer != null) partes.add("ojo derecho " + e.snellenDer);
+        if (e.snellenIzq != null) partes.add("ojo izquierdo " + e.snellenIzq);
+        StringBuilder sb = new StringBuilder();
+        if (!partes.isEmpty()) sb.append("Visión de lejos: ").append(String.join(", ", partes)).append(". ");
+        if (e.ishiharaTotal > 0)
+            sb.append(e.ishiharaRespuestasDeficiencia >= ResultadoClinico.UMBRAL_RESPUESTAS_DEFICIENCIA_COLOR
+                    ? "En la prueba de colores algunas respuestas no coincidieron; conviene revisarlo con un especialista. "
+                    : "Prueba de colores sin hallazgos. ");
+        sb.append("Tamizaje registrado antes de conectar este equipo con el portal.");
+        String texto = sb.toString().trim();
+        return texto.length() > 500 ? texto.substring(0, 497) + "…" : texto;
+    }
+
+    // ------------------------------------------------------------------
     // Proceso en segundo plano
     // ------------------------------------------------------------------
 
@@ -220,7 +326,11 @@ public final class ColaSincronizacion {
     }
 
     private static synchronized void procesar() {
-        if (!ClienteSuite.estaConfigurado()) { ultimoResultado = "Este equipo aún no está vinculado con el portal."; return; }
+        // Conexión directa (fase 4): si está activa, la cola guarda en Postgres aunque el equipo no esté vinculado a la API.
+        if (!AlumnosSuite.activa() && !ClienteSuite.estaConfigurado()) {
+            ultimoResultado = "Este equipo aún no está vinculado con el portal ni tiene conexión directa a la base.";
+            return;
+        }
         long ahora = System.currentTimeMillis();
         List<String[]> pendientes = new ArrayList<>();
         try (Connection c = GestorBaseDatos.abrirConexion();
@@ -241,6 +351,7 @@ public final class ColaSincronizacion {
     private static void enviarUno(String[] f) {
         String folio = f[0], curp = f[1];
         int intentos = Integer.parseInt(f[7]) + 1;
+        if (AlumnosSuite.activa()) { enviarDirecto(f, intentos); return; }
         String matricula = obtenerMatricula(curp);
         if (matricula.isBlank()) {
             marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, "Falta la matrícula del portal para este alumno.", null);
@@ -275,6 +386,31 @@ public final class ColaSincronizacion {
         }
     }
 
+    /**
+     * Fase 4: guarda el envío directo en la base del portal. La cola, el folio y la espera creciente son
+     * los mismos que con la API; solo cambia "a dónde" se manda. Así, si no hay internet, el tamizaje
+     * se queda PENDIENTE y se reintenta solo, igual que antes.
+     */
+    private static void enviarDirecto(String[] f, int intentos) {
+        String folio = f[0];
+        TamizajesSuite.Resultado r = TamizajesSuite.guardar(folio, f[1], f[2], f[3], f[4], f[5], f[6]);
+        switch (r.tipo()) {
+            case GUARDADO -> {
+                marcar(folio, Estado.ENVIADO, intentos, 0, null, r.casoFolio());
+                ultimoResultado = r.mensaje();
+            }
+            case ATENCION -> {
+                marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, r.mensaje(), null);
+                ultimoResultado = r.mensaje();
+            }
+            case REINTENTAR -> {
+                long espera = Math.min(ESPERA_MAXIMA_MS, ESPERA_BASE_MS << Math.min(10, intentos - 1));
+                marcar(folio, Estado.PENDIENTE, intentos, System.currentTimeMillis() + espera, r.mensaje(), null);
+                ultimoResultado = r.mensaje() + " Se reintentará solo.";
+            }
+        }
+    }
+
     private static void marcar(String folio, Estado estado, int intentos, long proximo, String error, String caso) {
         try (Connection c = GestorBaseDatos.abrirConexion();
              PreparedStatement p = c.prepareStatement("UPDATE envio_tamizaje SET estado = ?, intentos = ?, proximo_intento = ?, " +
@@ -303,8 +439,13 @@ public final class ColaSincronizacion {
             int pendientes = r.getInt(1);
             String desde = r.getString(2);
             if (ahora - Instant.parse(desde).toEpochMilli() < UMBRAL_INCIDENCIA_MS) return;
-            ClienteSuite.Respuesta resp = ClienteSuite.reportarIncidencia(
-                    "El equipo de escritorio no ha podido enviar " + pendientes + " tamizaje(s).", pendientes, desde);
+            String mensaje = "El equipo de escritorio no ha podido enviar " + pendientes + " tamizaje(s).";
+            if (AlumnosSuite.activa()) {
+                // Conexión directa: el aviso se escribe en la base (solo llega si la base responde).
+                if (TamizajesSuite.avisarIncidencia(mensaje, pendientes, desde) >= 0) ultimaIncidenciaMs = ahora;
+                return;
+            }
+            ClienteSuite.Respuesta resp = ClienteSuite.reportarIncidencia(mensaje, pendientes, desde);
             if (resp.exito()) ultimaIncidenciaMs = ahora;
         } catch (Exception ignored) { }
     }

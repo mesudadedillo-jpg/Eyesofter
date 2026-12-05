@@ -30,6 +30,8 @@ public class ControladorSplash implements ControladorDeVista {
         GestorBaseDatos.inicializarBaseDatos();
         // Cola de envío al portal: retoma lo pendiente de sesiones anteriores (C-RFNN-03).
         com.eyesofter.sincronizacion.ColaSincronizacion.iniciar();
+        // Conexión directa (fase 2): trae los alumnos del portal al iniciar y cada 2 minutos.
+        com.eyesofter.db.AlumnosSuite.iniciarDescargaAutomatica();
         iniciarCarga();
     }
 

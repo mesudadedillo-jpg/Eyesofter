@@ -135,8 +135,9 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
             if (guardado && grupoElegido(grupoEscolar) != null) {
                 GestorGrupos.inscribir(grupoElegido(grupoEscolar).id(), java.util.List.of(curp.getText()));
             }
-            if (guardado) cargar();
-            else aviso(Alert.AlertType.ERROR, "Error", "No se pudo registrar al paciente.");
+            cargar();
+            // Con conexión directa, el motivo exacto (por ejemplo "teléfono de 10 dígitos") viene del portal.
+            if (!guardado) aviso(Alert.AlertType.ERROR, "No se guardó en el portal", motivo("No se pudo registrar al paciente."));
         });
     }
 
@@ -183,13 +184,22 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
                 else GestorGrupos.inscribir(nuevoGrupo, java.util.List.of(paciente.curp));
             }
             boolean exito = GestorBaseDatos.actualizarPaciente(paciente.curp, nombre.getText(), paciente.fechaNacimiento, gradoGrupo.getText(), paciente.curpTutor);
+            cargar();
             if (exito) {
                 aviso(Alert.AlertType.INFORMATION, "Paciente actualizado", "Los datos se guardaron correctamente.");
-                cargar();
             } else {
-                aviso(Alert.AlertType.ERROR, "Error", "No se pudo actualizar el paciente.");
+                aviso(Alert.AlertType.ERROR, "No se guardó en el portal", motivo("No se pudo actualizar el paciente."));
             }
         });
+    }
+
+    /**
+     * Mensaje de error para el operador. Si la conexión directa está activa, explica qué dijo
+     * el portal (por ejemplo "El teléfono del tutor debe tener 10 dígitos"); si no, el mensaje de siempre.
+     */
+    private static String motivo(String generico) {
+        String detalle = com.eyesofter.db.AlumnosSuite.getUltimoMensaje();
+        return com.eyesofter.db.AlumnosSuite.activa() && !detalle.isBlank() ? detalle : generico;
     }
 
     private void confirmarEliminacionPaciente(GestorBaseDatos.PacienteInfo paciente) {
@@ -204,7 +214,7 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
                 aviso(Alert.AlertType.INFORMATION, "Eliminado", "El paciente ha sido eliminado del sistema.");
                 cargar();
             } else {
-                aviso(Alert.AlertType.ERROR, "Error", "No se pudo eliminar el paciente.");
+                aviso(Alert.AlertType.ERROR, "No se eliminó", motivo("No se pudo eliminar el paciente."));
             }
         });
     }

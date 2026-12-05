@@ -83,6 +83,11 @@ public class ControladorGruposAdministrativo implements VistaAdministrativa {
     // ----------------------------------------------------------------- carga
 
     private void cargar() {
+        // Conexión directa (fase 3): si el último cambio no llegó al portal, se explica por qué.
+        // Se muestra después de pintar la tabla (runLater) para no interrumpir la carga.
+        String errorPortal = com.eyesofter.db.GruposSuite.tomarError();
+        if (errorPortal != null)
+            javafx.application.Platform.runLater(() -> aviso(Alert.AlertType.WARNING, "Aviso del portal", errorPortal));
         List<GestorGrupos.GrupoInfo> grupos = GestorGrupos.listar(verActivos);
         tablaGrupos.setItems(FXCollections.observableArrayList(grupos));
         btnPasarTodos.setDisable(!verActivos || grupos.isEmpty());
@@ -159,7 +164,10 @@ public class ControladorGruposAdministrativo implements VistaAdministrativa {
         if (!confirmar("Eliminar grupo " + g.etiqueta(),
                 "Sus " + g.pacientes() + " paciente(s) NO se borran: quedan sin grupo con su grado actual.")) return;
         if (GestorGrupos.eliminar(g.id())) { seleccion = null; cargar(); }
-        else aviso(Alert.AlertType.ERROR, "Error", "No se pudo eliminar el grupo.");
+        else {
+            String motivo = com.eyesofter.db.GruposSuite.tomarError();
+            aviso(Alert.AlertType.ERROR, "Error", motivo != null ? motivo : "No se pudo eliminar el grupo.");
+        }
     }
 
     @FXML private void inscribir() {

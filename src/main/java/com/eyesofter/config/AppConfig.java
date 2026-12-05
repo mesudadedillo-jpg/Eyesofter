@@ -128,6 +128,21 @@ public class AppConfig {
     /** "Secreto" del cliente de escritorio (Google no lo considera confidencial en este tipo de cliente). */
     public static String GOOGLE_CLIENT_SECRET_ESCRITORIO = "";
 
+    // Conexión DIRECTA a la base PostgreSQL de EYESOFTER Suite (Railway)
+    /**
+     * Dirección de la base en el formato que da Railway (DATABASE_PUBLIC_URL):
+     * {@code postgresql://usuario:contraseña@host:puerto/base}. Vacía = sin conexión directa.
+     * Incluye la contraseña: la captura la persona responsable en Configuración, nunca va en el código.
+     */
+    public static String URL_POSTGRES_SUITE = "";
+    /**
+     * Llave de cifrado de datos clínicos (EYESOFTER_CLAVE_DATOS, 32 bytes en Base64). Debe ser
+     * la MISMA que tienen el portal y el servidor: con ella se cifran agudeza y observaciones.
+     */
+    public static String CLAVE_DATOS_SUITE = "";
+    /** Plantel (escuela) al que pertenece este equipo: tabla {@code planteles}. 0 = sin elegir. */
+    public static int PLANTEL_ID_SUITE = 0;
+
 
 
 // Configuración de la Base de Datos Local
@@ -209,6 +224,9 @@ public class AppConfig {
             NOMBRE_EQUIPO = p.getProperty("nombreEquipo", NOMBRE_EQUIPO);
             GOOGLE_CLIENT_ID_ESCRITORIO = p.getProperty("googleClientId", GOOGLE_CLIENT_ID_ESCRITORIO).trim();
             GOOGLE_CLIENT_SECRET_ESCRITORIO = p.getProperty("googleClientSecret", GOOGLE_CLIENT_SECRET_ESCRITORIO).trim();
+            URL_POSTGRES_SUITE = p.getProperty("urlPostgresSuite", URL_POSTGRES_SUITE).trim();
+            CLAVE_DATOS_SUITE = p.getProperty("claveDatosSuite", CLAVE_DATOS_SUITE).trim();
+            PLANTEL_ID_SUITE = (int) parseDouble(p.getProperty("plantelIdSuite"), PLANTEL_ID_SUITE);
 
         } catch (IOException e) {
 
@@ -269,6 +287,9 @@ public class AppConfig {
         p.setProperty("nombreEquipo", NOMBRE_EQUIPO);
         p.setProperty("googleClientId", GOOGLE_CLIENT_ID_ESCRITORIO);
         p.setProperty("googleClientSecret", GOOGLE_CLIENT_SECRET_ESCRITORIO);
+        p.setProperty("urlPostgresSuite", URL_POSTGRES_SUITE);
+        p.setProperty("claveDatosSuite", CLAVE_DATOS_SUITE);
+        p.setProperty("plantelIdSuite", String.valueOf(PLANTEL_ID_SUITE));
 
         try (FileOutputStream out = new FileOutputStream(new File(DIRECTORIO_APLICACION, ARCHIVO_PROPIEDADES))) {
 

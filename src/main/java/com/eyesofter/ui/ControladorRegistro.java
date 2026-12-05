@@ -189,10 +189,19 @@ public class ControladorRegistro {
         }
 
         try {
+            // La matrícula va PRIMERO: con conexión directa, registrarPaciente la usa para encontrar al
+            // alumno en el portal (si no la tuviera, le crearía una matrícula provisional).
+            // Vacía no se toca, para no borrar la que ya tenía.
+            if (!txtMatricula.getText().isBlank())
+                com.eyesofter.sincronizacion.ColaSincronizacion.guardarMatricula(curpA, txtMatricula.getText());
             GestorBaseDatos.registrarTutor(curpT, nombreT, telT, correoT);
-            GestorBaseDatos.registrarPaciente(curpA, nombreA, fechaNacA, gradoA, curpT);
-            com.eyesofter.sincronizacion.ColaSincronizacion.guardarMatricula(curpA, txtMatricula.getText());
+            boolean enPortal = GestorBaseDatos.registrarPaciente(curpA, nombreA, fechaNacA, gradoA, curpT);
             DialogoJornadaGrupo.marcarEvaluado(txtMatricula.getText());
+            if (!enPortal && com.eyesofter.db.AlumnosSuite.activa()) {
+                // La prueba se puede hacer igual (queda en este equipo), pero se avisa por qué no llegó al portal.
+                showAlert("No se guardó en el portal", com.eyesofter.db.AlumnosSuite.getUltimoMensaje()
+                        + "\n\nPuede continuar con la prueba; corrija el dato después en Pacientes.");
+            }
 
             SesionEvaluacion.iniciar(curpA, nombreA, gradoA, fechaNacA);
             // Sin fecha ni CURP válida: se usa la edad escrita a mano (afecta optotipo, DP y criterios).
