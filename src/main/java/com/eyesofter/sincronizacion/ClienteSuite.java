@@ -173,6 +173,26 @@ public final class ClienteSuite {
         }
     }
 
+    /**
+     * GET con el token de la SESIÓN de la cuenta del portal (no el del equipo): las rutas de la
+     * app (bandeja, tamizajes, seguimiento, comprobantes) con lo que esa cuenta ve en la web.
+     */
+    public static Respuesta conSesion(String tokenSesion, String ruta) {
+        try { return enviarConSesion(peticion(ruta).GET(), tokenSesion); }
+        catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
+    /** POST sin cuerpo con el token de la sesión (p. ej. marcar un aviso como leído). */
+    public static Respuesta postConSesion(String tokenSesion, String ruta) {
+        try { return enviarConSesion(peticion(ruta).POST(HttpRequest.BodyPublishers.noBody()), tokenSesion); }
+        catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
+    private static Respuesta enviarConSesion(HttpRequest.Builder b, String tokenSesion) {
+        if (tokenSesion == null || tokenSesion.isBlank()) return new Respuesta(401, "{\"error\":\"Sin sesión del portal\"}");
+        return enviar(b.header("Authorization", "Bearer " + tokenSesion), false);
+    }
+
     /** {@code GET /api/escritorio/equipo}: ¿sigue vinculado este equipo? ¿quién lo autorizó? */
     public static Respuesta equipo() {
         try { return enviar(peticion("/api/escritorio/equipo").GET()); }

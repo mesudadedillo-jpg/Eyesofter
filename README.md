@@ -41,6 +41,23 @@ Si no hay internet, los envíos quedan en una cola local y se reintentan solos (
 30 min). Si la falla dura más de 30 minutos, Enfermería recibe una alerta. La tabla *Envíos al portal*
 muestra lo enviado, lo pendiente y lo que necesita corrección (por ejemplo, una matrícula que no existe).
 
+### Portal en vivo (datos en tiempo real de la cuenta)
+
+Al entrar al escritorio con una **cuenta del portal** (correo, o *Iniciar sesión con Google*), el menú
+**Portal en vivo** muestra lo mismo que esa cuenta ve en la web y en la app, solo de sus escuelas, y se
+actualiza cada 5 segundos mientras está en pantalla (C-RC-02):
+
+| Pestaña | Ruta del servidor | Qué muestra |
+|---|---|---|
+| Avisos | `GET /api/notificaciones` | La bandeja de la cuenta (alertas de Enfermería, avisos…). Doble clic = leído también en la web y la app |
+| Tamizajes | `GET /api/tamizajes` | Los más recientes de sus escuelas, enviados por este o por otro equipo, con semáforo en color y texto |
+| Seguimiento de tutores | `GET /api/notificaciones/seguimiento` | Qué familias ya abrieron su resultado y por dónde les llegó |
+| Comprobantes | `GET /api/comprobantes?estado=PENDIENTE` | Recetas y comprobantes que subieron los tutores desde la app |
+
+Usa el token de la **sesión** (no el del equipo), que solo vive en memoria y dura 12 h para el personal escolar.
+Si vence o la cuenta cambia en el portal, la sección lo indica y basta con cerrar sesión y volver a entrar.
+Si se entró **sin internet** (respaldo local), la sección avisa que no hay datos en línea.
+
 ## Grupos escolares y pasar de año
 
 En **Panel de control → Grupos** se registra cada grupo (nivel, grado, letra, ciclo escolar y docente) y se
