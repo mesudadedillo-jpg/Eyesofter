@@ -193,6 +193,19 @@ public final class ClienteSuite {
         return enviar(b.header("Authorization", "Bearer " + tokenSesion), false);
     }
 
+    /**
+     * {@code POST /api/escritorio/vinculaciones/sesion}: vincula ESTE equipo con la cuenta que ya
+     * inició sesión (sin abrir el navegador). 200 trae {@code token}, {@code usuario}, {@code equipo}.
+     */
+    public static Respuesta vincularConSesion(String tokenSesion, String nombreEquipo) {
+        JsonObject o = new JsonObject();
+        o.addProperty("equipo", nombreEquipo == null ? "" : nombreEquipo);
+        try {
+            return enviarConSesion(peticion("/api/escritorio/vinculaciones/sesion").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(o.toString(), StandardCharsets.UTF_8)), tokenSesion);
+        } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
     /** {@code GET /api/escritorio/equipo}: ¿sigue vinculado este equipo? ¿quién lo autorizó? */
     public static Respuesta equipo() {
         try { return enviar(peticion("/api/escritorio/equipo").GET()); }
@@ -256,7 +269,7 @@ public final class ClienteSuite {
         String q = URLEncoder.encode(limpio, StandardCharsets.UTF_8);
         Respuesta r = enviar(peticion("/api/escritorio/alumnos?q=" + q).GET());
         if (!r.exito()) throw new IllegalStateException(equipoNoVinculado(r)
-                ? "Este equipo no está vinculado. Vincúlelo en Configuración → Conexión con EYESOFTER Suite." : r.mensajeError());
+                ? "Este equipo no está conectado a la escuela. Cierre sesión y entre con su correo del portal, o conéctelo en Configuración → Conexión con EYESOFTER Suite." : r.mensajeError());
         return alumnosDe(r);
     }
 
@@ -282,7 +295,7 @@ public final class ClienteSuite {
     }
 
     private static String errorConsulta(Respuesta r) {
-        if (equipoNoVinculado(r)) return "Este equipo no está vinculado. Vincúlelo en Configuración → Conexión con EYESOFTER Suite.";
+        if (equipoNoVinculado(r)) return "Este equipo no está conectado a la escuela. Cierre sesión y entre con su correo del portal, o conéctelo en Configuración → Conexión con EYESOFTER Suite.";
         if (r.codigo() == 404) return "El servidor de la Suite aún no tiene esta función. Pida que lo actualicen.";
         return r.mensajeError();
     }

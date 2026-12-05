@@ -1,6 +1,8 @@
 package com.eyesofter.ui;
 
+import com.eyesofter.config.AppConfig;
 import com.eyesofter.config.SesionPortal;
+import com.eyesofter.sincronizacion.ClienteSuite;
 import com.eyesofter.sincronizacion.DatosPortal;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -37,6 +39,9 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
     @FXML private TableView<DatosPortal.Tamizaje> tablaTamizajes;
     @FXML private TableView<DatosPortal.Seguimiento> tablaSeguimiento;
     @FXML private TableView<DatosPortal.Comprobante> tablaComprobantes;
+    @FXML private TableView<ClienteSuite.GrupoPortal> tablaGrupos;
+    @FXML private TableView<ClienteSuite.AlumnoPortal> tablaAlumnos;
+    @FXML private Label lblGrupos;
 
     private final AtomicBoolean consultando = new AtomicBoolean(false);
     private boolean detenido;
@@ -79,6 +84,16 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
         columna(tablaComprobantes, "TIPO", 170, c -> "RECETA".equals(c.tipo()) ? "Receta" : "Comprobante de lentes");
         columna(tablaComprobantes, "ESTADO", 120, DatosPortal.Comprobante::estado);
 
+        columna(tablaGrupos, "GRUPO", 150, g -> g.grado() + "° " + g.grupo() + " · " + g.nivel());
+        columna(tablaGrupos, "ALUMNOS", 90, g -> String.valueOf(g.alumnos()));
+        columna(tablaGrupos, "EVALUADOS", 150, g -> g.evaluados() + " (" + (g.alumnos() == 0 ? 0 : g.evaluados() * 100 / g.alumnos()) + " %)");
+        columna(tablaAlumnos, "MATRÍCULA", 120, ClienteSuite.AlumnoPortal::matricula);
+        columna(tablaAlumnos, "ALUMNO", 220, ClienteSuite.AlumnoPortal::nombreCompleto);
+        columna(tablaAlumnos, "TUTOR", 200, ClienteSuite.AlumnoPortal::tutorNombre);
+        columna(tablaAlumnos, "TELÉFONO", 120, ClienteSuite.AlumnoPortal::tutorTelefono);
+        columna(tablaAlumnos, "SEGUIMIENTO", 300, ClienteSuite.AlumnoPortal::estadoSeguimiento);
+        tablaGrupos.getSelectionModel().selectedItemProperty().addListener((o, a, g) -> { if (g != null) cargarGrupo(g); });
+
         actualizarAhora();
         ActualizacionPeriodica.mientrasVisible(tablaAvisos, Duration.seconds(5), this::actualizarAhora);
     }
@@ -99,8 +114,22 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
             try { datos = DatosPortal.consultar(token); }
             catch (Exception e) { datos = null; }
             DatosPortal.Instantanea fin = datos;
+            // Grupos de la escuela: con la conexión del EQUIPO (no con la sesión).
+            List<ClienteSuite.GrupoPortal> grupos = List.of();
+            String errorGrupos;
+            if (AppConfig.TOKEN_EQUIPO.isBlank()) errorGrupos = "Este equipo no está conectado a la escuela: vaya a Configuración → Conexión con EYESOFTER Suite → «Conectar con mi cuenta».";
+            else {
+                try { grupos = ClienteSuite.grupos(); errorGrupos = ""; }
+                catch (Exception e) { errorGrupos = e.getMessage(); }
+            }
+            List<ClienteSuite.GrupoPortal> finGrupos = grupos;
+            String finError = errorGrupos;
             Platform.runLater(() -> {
-                try { mostrar(fin); } finally { consultando.set(false); }
+                try {
+                    mostrar(fin);
+                    lblGrupos.setText(finError.isBlank() ? "Elija un grupo para ver a sus alumnos, sus tutores y cómo va su seguimiento." : "⚠ " + finError);
+                    reemplazar(tablaGrupos, finGrupos);
+                } finally { consultando.set(false); }
             });
         }, "portal-en-vivo");
         hilo.setDaemon(true);
@@ -125,6 +154,23 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
         reemplazar(tablaTamizajes, d.tamizajes());
         reemplazar(tablaSeguimiento, d.seguimiento());
         reemplazar(tablaComprobantes, d.comprobantes());
+    }
+
+    private void cargarGrupo(ClienteSuite.GrupoPortal g) {
+        Thread hilo = new Thread(() -> {
+            List<ClienteSuite.AlumnoPortal> lista;
+            String error = "";
+            try { lista = ClienteSuite.alumnosDelGrupo(g); }
+            catch (Exception e) { lista = List.of(); error = e.getMessage(); }
+            List<ClienteSuite.AlumnoPortal> fin = lista;
+            String finError = error;
+            Platform.runLater(() -> {
+                tablaAlumnos.setItems(FXCollections.observableArrayList(fin));
+                if (!finError.isBlank()) lblGrupos.setText("⚠ " + finError);
+            });
+        }, "portal-grupo");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     private void marcarLeida(DatosPortal.Aviso aviso) {

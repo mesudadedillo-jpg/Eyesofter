@@ -2,6 +2,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableView?>
@@ -19,6 +20,7 @@
   <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta-admin"><Label text="COMPROBANTES" styleClass="etiqueta-kpi"/><Label fx:id="lblComprobantes" text="–" styleClass="valor-kpi"/><Label text="pendientes de revisar" styleClass="etiqueta-subtitulo"/></VBox>
  </HBox>
  <TabPane fx:id="pestanas" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+  <Tab text="Grupos y alumnos"><VBox spacing="6"><padding><Insets top="8"/></padding><Label fx:id="lblGrupos" text="Cargando grupos de la escuela…" styleClass="etiqueta-subtitulo" wrapText="true"/><SplitPane dividerPositions="0.34" VBox.vgrow="ALWAYS"><items><TableView fx:id="tablaGrupos"/><TableView fx:id="tablaAlumnos"/></items></SplitPane></VBox></Tab>
   <Tab text="Avisos"><VBox spacing="6"><padding><Insets top="8"/></padding><Label text="Doble clic en un aviso para marcarlo como leído (también en el portal y la app)." styleClass="etiqueta-subtitulo"/><TableView fx:id="tablaAvisos" VBox.vgrow="ALWAYS"/></VBox></Tab>
   <Tab text="Tamizajes"><VBox spacing="6"><padding><Insets top="8"/></padding><TableView fx:id="tablaTamizajes" VBox.vgrow="ALWAYS"/></VBox></Tab>
   <Tab text="Seguimiento de tutores"><VBox spacing="6"><padding><Insets top="8"/></padding><TableView fx:id="tablaSeguimiento" VBox.vgrow="ALWAYS"/></VBox></Tab>

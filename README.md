@@ -14,13 +14,28 @@ Cada tamizaje terminado se envía al servidor de la Suite para que Enfermería l
 portal y el tutor reciba el aviso en la app.
 
 Instalar el escritorio y entrar con la cuenta local (`root`) **no da acceso a ningún dato de la escuela**.
-Cada computadora debe **vincularse** con la cuenta del portal de alguien de Dirección o Enfermería:
+Cada computadora debe **conectarse a la escuela** con la cuenta del portal de alguien de Dirección o Enfermería.
 
-1. En el escritorio: **Configuración → Conexión con EYESOFTER Suite → Vincular este equipo**.
-2. Se abre el navegador con un código (p. ej. `K7QM-3RTA`) que también aparece en el escritorio.
-   Inicia sesión con tu **cuenta del portal** (Dirección o Enfermería), confirma que el código coincide y autoriza.
-3. El escritorio queda vinculado y envía lo pendiente. Al registrar a un alumno captura su **matrícula del portal**
-   o búscala con *Buscar matrícula en el portal* (mínimo 3 letras; ya no se puede descargar la lista completa).
+**Lo normal (automático):** entra al escritorio con tu **correo y contraseña del portal** (o *Iniciar sesión
+con Google*). Si el equipo todavía no está conectado, se conecta solo a las escuelas de esa cuenta y avisa
+"Equipo conectado a la escuela". No hay que abrir el navegador ni escribir códigos.
+
+No funciona con el administrador global (no tiene una escuela fija) ni con cuentas sin escuela asignada:
+en el portal, *Usuarios → Editar*, asigna la escuela a la cuenta de Enfermería.
+
+**Manual** (**Configuración → Conexión con EYESOFTER Suite**). La tarjeta muestra tres pasos con ✓ / ✗
+(servidor, sesión, equipo conectado) y estos botones, cada uno con su explicación al pasar el mouse:
+
+| Botón | Qué hace |
+|---|---|
+| Comprobar conexión | Revisa que el servidor responda y que el equipo siga conectado |
+| Conectar con mi cuenta | Conecta el equipo con la cuenta con la que entraste (solo si entraste con una cuenta del portal) |
+| Conectar con otra cuenta… | Abre el navegador con un código (p. ej. `K7QM-3RTA`): inicia sesión con la cuenta del portal que autoriza, confirma que el código coincide y autoriza |
+| Reenviar pendientes ahora | Manda ya lo que quedó en la cola sin esperar el siguiente reintento |
+| Desconectar este equipo | Quita el acceso de esta computadora a los datos de la escuela |
+
+Ya conectado, el escritorio envía lo pendiente. Al registrar a un alumno captura su **matrícula del portal**
+o búscala con *Buscar matrícula en el portal* (mínimo 3 letras; ya no se puede descargar la lista completa).
 
 ### Trabajar en la escuela: jornada por grupo
 
@@ -34,7 +49,7 @@ Al terminar una prueba y volver al registro, la lista del mismo grupo se abre so
 
 Como el portal no guarda CURP, si no se captura se usa la matrícula como folio del paciente.
 
-Para retirar el acceso a un equipo: pulsa **Desvincular** en ese equipo, o cambia la contraseña / desactiva en el
+Para retirar el acceso a un equipo: pulsa **Desconectar este equipo** en esa computadora, o cambia la contraseña / desactiva en el
 portal la cuenta que lo autorizó (eso lo desvincula al instante desde el servidor).
 
 Si no hay internet, los envíos quedan en una cola local y se reintentan solos (30 s, 1 min, 2 min… hasta
@@ -53,6 +68,7 @@ actualiza cada 5 segundos mientras está en pantalla (C-RC-02):
 | Tamizajes | `GET /api/tamizajes` | Los más recientes de sus escuelas, enviados por este o por otro equipo, con semáforo en color y texto |
 | Seguimiento de tutores | `GET /api/notificaciones/seguimiento` | Qué familias ya abrieron su resultado y por dónde les llegó |
 | Comprobantes | `GET /api/comprobantes?estado=PENDIENTE` | Recetas y comprobantes que subieron los tutores desde la app |
+| Grupos y alumnos | `GET /api/escritorio/grupos` y `/grupo` | Los grupos de la escuela con cuántos alumnos y evaluados; al elegir uno, sus alumnos (usa el token del equipo) |
 
 Usa el token de la **sesión** (no el del equipo), que solo vive en memoria y dura 12 h para el personal escolar.
 Si vence o la cuenta cambia en el portal, la sección lo indica y basta con cerrar sesión y volver a entrar.
