@@ -1,6 +1,8 @@
 package com.eyesofter.ui;
 
 import com.eyesofter.config.AppConfig;
+import com.eyesofter.config.SesionPortal;
+import com.eyesofter.sincronizacion.VinculacionAutomatica;
 import com.eyesofter.sincronizacion.ClienteSuite;
 import com.eyesofter.sincronizacion.ColaSincronizacion;
 import javafx.application.Platform;
@@ -12,6 +14,7 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -30,7 +33,8 @@ final class TarjetaConexionSuite {
     static VBox crear() {
         Label titulo = new Label("Conexión con EYESOFTER Suite");
         titulo.getStyleClass().add("subtitulo-seccion");
-        Label descripcion = new Label("Cada tamizaje terminado se envía al portal para que Enfermería dé seguimiento y el tutor reciba el aviso. Si no hay internet, se guarda y se reenvía solo.");
+        Label descripcion = new Label("Para trabajar con los datos de la escuela (alumnos, grupos, envío de resultados y Portal en vivo) "
+                + "se necesitan los 3 pasos de abajo en verde. Si no hay internet, los resultados se guardan aquí y se reenvían solos.");
         descripcion.setWrapText(true);
         descripcion.getStyleClass().add("etiqueta-subtitulo");
 
@@ -55,9 +59,7 @@ final class TarjetaConexionSuite {
         codigo.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 26px; -fx-font-weight: bold;");
         codigo.setVisible(false);
         codigo.setManaged(false);
-        Runnable pintarVinculo = () -> vinculo.setText(AppConfig.TOKEN_EQUIPO.isBlank()
-                ? "🔒 Equipo sin vincular. No tiene acceso a datos de la escuela hasta que Dirección o Enfermería lo autorice con su cuenta del portal."
-                : "✓ Equipo vinculado" + (AppConfig.VINCULADO_POR.isBlank() ? "" : " por " + AppConfig.VINCULADO_POR) + ".");
+        Runnable pintarVinculo = () -> vinculo.setText(pasos(null));
         pintarVinculo.run();
 
         Label estado = new Label(ColaSincronizacion.getUltimoResultado());
@@ -77,15 +79,25 @@ final class TarjetaConexionSuite {
         tabla.getColumns().add(columna("Detalle", e -> e.ultimoError() == null ? "" : e.ultimoError(), 380));
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        Button probar = new Button("Probar conexión");
+        Button probar = new Button("Comprobar conexión");
         probar.getStyleClass().add("boton-secundario");
-        Button vincular = new Button("Vincular este equipo");
-        vincular.getStyleClass().add("boton-primario");
-        Button desvincular = new Button("Desvincular");
+        probar.setTooltip(new Tooltip("Revisa que el servidor responda y que este equipo siga conectado a la escuela. No cambia nada."));
+        boolean conSesion = !SesionPortal.token().isBlank();
+        Button conectarSesion = new Button("Conectar con mi cuenta");
+        conectarSesion.getStyleClass().add("boton-primario");
+        conectarSesion.setTooltip(new Tooltip("Conecta este equipo a tu escuela usando la cuenta con la que iniciaste sesión. No abre el navegador."));
+        conectarSesion.setVisible(conSesion);
+        conectarSesion.setManaged(conSesion);
+        Button vincular = new Button(conSesion ? "Conectar con otra cuenta…" : "Conectar con una cuenta del portal…");
+        vincular.getStyleClass().add(conSesion ? "boton-secundario" : "boton-primario");
+        vincular.setTooltip(new Tooltip("Abre el navegador con un código: alguien de Dirección o Enfermería inicia sesión y autoriza este equipo."));
+        Button desvincular = new Button("Desconectar este equipo");
         desvincular.getStyleClass().add("boton-secundario");
+        desvincular.setTooltip(new Tooltip("Este equipo deja de ver datos de la escuela. Los resultados nuevos se guardan aquí hasta volver a conectarlo."));
         desvincular.setDisable(AppConfig.TOKEN_EQUIPO.isBlank());
-        Button reintentar = new Button("Reintentar ahora");
+        Button reintentar = new Button("Reenviar pendientes ahora");
         reintentar.getStyleClass().add("boton-secundario");
+        reintentar.setTooltip(new Tooltip("Vuelve a intentar enviar al portal los resultados que no se pudieron enviar."));
         Button matricula = new Button("Corregir matrícula del seleccionado");
         matricula.getStyleClass().add("boton-secundario");
         matricula.disableProperty().bind(tabla.getSelectionModel().selectedItemProperty().isNull());
@@ -125,13 +137,31 @@ final class TarjetaConexionSuite {
             t.setDaemon(true);
             t.start();
         });
+        conectarSesion.setOnAction(e -> {
+            conectarSesion.setDisable(true);
+            estado.setText("Conectando este equipo con tu cuenta…");
+            String token = SesionPortal.token();
+            Thread t = new Thread(() -> {
+                var v = VinculacionAutomatica.asegurar(token);
+                Platform.runLater(() -> {
+                    conectarSesion.setDisable(false);
+                    pintarVinculo.run();
+                    desvincular.setDisable(AppConfig.TOKEN_EQUIPO.isBlank());
+                    estado.setText(v.mensaje().isBlank() ? "✓ Este equipo ya estaba conectado" + (AppConfig.VINCULADO_POR.isBlank() ? "." : " con " + AppConfig.VINCULADO_POR + ".")
+                            : (v.vinculado() ? "✓ " : "⚠ ") + v.mensaje());
+                    refrescar.run();
+                });
+            }, "conectar-sesion");
+            t.setDaemon(true);
+            t.start();
+        });
         desvincular.setOnAction(e -> {
             AppConfig.TOKEN_EQUIPO = "";
             AppConfig.VINCULADO_POR = "";
             AppConfig.guardar();
             desvincular.setDisable(true);
             pintarVinculo.run();
-            estado.setText("Equipo desvinculado. Los tamizajes se guardan aquí hasta que se vuelva a vincular. "
+            estado.setText("Equipo desconectado. Los tamizajes se guardan aquí hasta que se vuelva a vincular. "
                     + "Para retirar el acceso desde el servidor, cambie la contraseña de la cuenta que lo autorizó.");
         });
         probar.setOnAction(e -> {
@@ -147,17 +177,21 @@ final class TarjetaConexionSuite {
                     if (r.exito()) {
                         var j = r.json();
                         String base = "✓ Servidor en línea" + (j.has("version") ? " (versión " + j.get("version").getAsString() + ")" : "");
-                        if (AppConfig.TOKEN_EQUIPO.isBlank()) { estado.setText(base + ". Falta vincular este equipo."); return; }
+                        if (AppConfig.TOKEN_EQUIPO.isBlank()) { vinculo.setText(pasos(true)); estado.setText(base + ". Falta conectar este equipo a la escuela (paso 3)."); return; }
                         Thread v = new Thread(() -> {
                             ClienteSuite.Respuesta eq = ClienteSuite.equipo();
-                            Platform.runLater(() -> estado.setText(base + (eq.exito()
-                                    ? ". Vinculación vigente (autorizada por " + eq.json().get("usuario").getAsString() + ")."
-                                    : ClienteSuite.equipoNoVinculado(eq) ? ". ⚠ La vinculación ya no es válida: vuelva a vincular el equipo." : ". ⚠ " + eq.mensajeError())));
+                            Platform.runLater(() -> {
+                                vinculo.setText(pasos(true));
+                                estado.setText(base + (eq.exito()
+                                    ? ". ✓ Equipo conectado a la escuela (autorizado por " + eq.json().get("usuario").getAsString() + ")."
+                                    : ClienteSuite.equipoNoVinculado(eq) ? ". ⚠ La conexión del equipo ya no es válida (se cambió la contraseña o se desactivó la cuenta que lo autorizó): vuelva a conectarlo." : ". ⚠ " + eq.mensajeError()));
+                            });
                         }, "probar-equipo");
                         v.setDaemon(true);
                         v.start();
                     } else {
-                        estado.setText("⚠ No se pudo conectar: " + r.mensajeError());
+                        vinculo.setText(pasos(false));
+                        estado.setText("⚠ No se pudo conectar con el servidor: " + r.mensajeError());
                     }
                 });
             }, "probar-suite");
@@ -171,7 +205,7 @@ final class TarjetaConexionSuite {
             DialogoMatricula.pedir(tabla.getScene().getWindow(), sel.curp(), sel.nombre()).ifPresent(m -> refrescar.run());
         });
 
-        HBox acciones = new HBox(10, probar, desvincular, vincular);
+        HBox acciones = new HBox(10, probar, desvincular, vincular, conectarSesion);
         acciones.setAlignment(Pos.CENTER_RIGHT);
         HBox accionesCola = new HBox(10, reintentar, matricula);
         accionesCola.setAlignment(Pos.CENTER_LEFT);
@@ -182,6 +216,19 @@ final class TarjetaConexionSuite {
         tarjeta.getStyleClass().add("tarjeta-admin");
         refrescar.run();
         return tarjeta;
+    }
+
+    /** Los 3 pasos para trabajar con datos de la escuela, con su estado. servidor: null = sin comprobar. */
+    static String pasos(Boolean servidor) {
+        SesionPortal.Cuenta c = SesionPortal.actual();
+        String paso1 = servidor == null ? "• 1. Servidor: pulse «Comprobar conexión»" : servidor ? "✓ 1. Servidor en línea" : "✗ 1. Servidor sin respuesta (¿hay internet?)";
+        String paso2 = c == null ? "✗ 2. Sesión: entró con un usuario local del equipo; cierre sesión y entre con su correo del portal"
+                : SesionPortal.token().isBlank() ? "• 2. Sesión: " + c.correo() + " (sin conexión; los datos en línea no están disponibles)"
+                : "✓ 2. Sesión abierta: " + c.correo() + " (" + c.rolVisible() + ")";
+        String paso3 = AppConfig.TOKEN_EQUIPO.isBlank()
+                ? "✗ 3. Equipo sin conectar a la escuela: pulse «" + (c != null && !SesionPortal.token().isBlank() ? "Conectar con mi cuenta" : "Conectar con una cuenta del portal…") + "»"
+                : "✓ 3. Equipo conectado a la escuela" + (AppConfig.VINCULADO_POR.isBlank() ? "" : " (autorizado por " + AppConfig.VINCULADO_POR + ")");
+        return paso1 + "\n" + paso2 + "\n" + paso3;
     }
 
     /**
@@ -222,7 +269,7 @@ final class TarjetaConexionSuite {
                 Platform.runLater(() -> estado.setText("⚠ " + error));
                 return;
             }
-            Platform.runLater(() -> estado.setText("⚠ El código venció sin que nadie lo autorizara. Pulse «Vincular este equipo» otra vez."));
+            Platform.runLater(() -> estado.setText("⚠ El código venció sin que nadie lo autorizara. Pulse «Conectar con otra cuenta…» otra vez."));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {

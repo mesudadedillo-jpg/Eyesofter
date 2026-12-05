@@ -44,7 +44,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
     @FXML private BorderPane raizPanel;
     @FXML private StackPane contenido;
     @FXML private ScrollPane scrollContenido;
-    @FXML private Button btnInicio, btnPacientes, btnGrupos, btnHistorial, btnReportes, btnHerramientas, btnConfiguracion;
+    @FXML private Button btnInicio, btnPacientes, btnGrupos, btnPortal, btnHistorial, btnReportes, btnHerramientas, btnConfiguracion;
     @FXML private Button btnAtras, btnAdelante, btnRecargar;
 
     // Componentes para actualizar dinámicamente el usuario en la esquina superior derecha
@@ -96,6 +96,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
     @FXML private void inicio() { cargar("DashboardAdministrativo", btnInicio); }
     @FXML private void pacientes() { cargar("PacientesAdministrativo", btnPacientes); }
     @FXML private void grupos() { cargar("GruposAdministrativo", btnGrupos); }
+    @FXML private void portal() { cargar("PortalAdministrativo", btnPortal); }
     @FXML public void historial() { cargar("HistorialAdministrativo", btnHistorial); }
     @FXML private void reportes() { cargar("ReportesAdministrativo", btnReportes); }
     @FXML private void herramientas() { cargar("HerramientasAdministrativo", btnHerramientas); }
@@ -321,6 +322,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
         return switch (vista) {
             case "PacientesAdministrativo" -> btnPacientes;
             case "GruposAdministrativo" -> btnGrupos;
+            case "PortalAdministrativo" -> btnPortal;
             case "HistorialAdministrativo" -> btnHistorial;
             case "ReportesAdministrativo" -> btnReportes;
             case "HerramientasAdministrativo" -> btnHerramientas;
@@ -354,7 +356,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
     }
 
     private void seleccionarMenu(Button botonSeleccionado) {
-        for (Button boton : new Button[] {btnInicio, btnPacientes, btnGrupos, btnHistorial, btnReportes, btnHerramientas, btnConfiguracion}) {
+        for (Button boton : new Button[] {btnInicio, btnPacientes, btnGrupos, btnPortal, btnHistorial, btnReportes, btnHerramientas, btnConfiguracion}) {
             if (boton != null) boton.getStyleClass().remove("boton-menu-activo");
         }
         if (botonSeleccionado != null) botonSeleccionado.getStyleClass().add("boton-menu-activo");

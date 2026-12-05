@@ -175,6 +175,7 @@ public class ControladorAcceso implements ControladorDeVista {
             Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
             if (r.sinConexion()) Animaciones.aviso(stage, "Entraste sin conexión con la última cuenta usada en este equipo. "
                     + "Los tamizajes se guardan y se envían cuando vuelva el internet.");
+            else conectarEquipo();
             return;
         }
         ocultarInfo();
@@ -190,6 +191,18 @@ public class ControladorAcceso implements ControladorDeVista {
             txtContrasena.clear();
         }
         mostrarError(r.mensaje());
+    }
+
+    /** Con la sesión recién abierta, deja el equipo conectado a la escuela (si aún no lo estaba). */
+    private void conectarEquipo() {
+        String token = com.eyesofter.config.SesionPortal.token();
+        Stage ventana = stage;
+        Thread hilo = new Thread(() -> {
+            var v = com.eyesofter.sincronizacion.VinculacionAutomatica.asegurar(token);
+            if (!v.mensaje().isBlank()) Platform.runLater(() -> Animaciones.aviso(ventana, v.mensaje()));
+        }, "vincular-con-sesion");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     private void ocupado(boolean si) {

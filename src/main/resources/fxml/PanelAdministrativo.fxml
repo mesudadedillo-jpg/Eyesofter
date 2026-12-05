@@ -18,6 +18,7 @@
             <Button fx:id="btnInicio" text="▦   Inicio" onAction="#inicio" styleClass="boton-menu"/>
             <Button fx:id="btnPacientes" text="♙   Pacientes" onAction="#pacientes" styleClass="boton-menu"/>
             <Button fx:id="btnGrupos" text="▤   Grupos" onAction="#grupos" styleClass="boton-menu"/>
+            <Button fx:id="btnPortal" text="◎   Portal en vivo" onAction="#portal" styleClass="boton-menu"/>
             <Button fx:id="btnHistorial" text="◉   Evaluaciones" onAction="#historial" styleClass="boton-menu"/>
             <Button fx:id="btnReportes" text="▥   Reportes" onAction="#reportes" styleClass="boton-menu"/>
             <Button fx:id="btnHerramientas" text="✚   Herramientas" onAction="#herramientas" styleClass="boton-menu"/>
