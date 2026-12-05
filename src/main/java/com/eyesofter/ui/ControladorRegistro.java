@@ -1,6 +1,7 @@
 package com.eyesofter.ui;
 
 import com.eyesofter.db.GestorBaseDatos;
+import com.eyesofter.registro.Curp;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -77,6 +78,11 @@ public class ControladorRegistro {
         cmbPacientesExistentes.setEditable(true);
         cmbTutoresExistentes.setEditable(true);
         txtEdad.textProperty().addListener((obs, anterior, edad) -> actualizarEstadoResponsable());
+        // La CURP trae la fecha de nacimiento: se llena sola (y con ella la edad).
+        txtCurpAlumno.textProperty().addListener((obs, anterior, curp) -> {
+            LocalDate f = Curp.fechaNacimiento(curp);
+            if (f != null && !f.equals(dpFechaNacimiento.getValue())) { dpFechaNacimiento.setValue(f); actualizarEdadDesdeFecha(); }
+        });
 
         // Acción: Autocompletar datos del Alumno al seleccionar
         cmbPacientesExistentes.setOnAction(e -> {
@@ -125,14 +131,18 @@ public class ControladorRegistro {
 
     /**
      * Llena el registro con lo que ya está en la Suite (alumno y tutor) para no capturarlo dos
-     * veces. El portal no guarda CURP: si no se capturó, se usa la matrícula como folio.
+     * veces. Si el portal ya tiene su CURP se usa; si no (alumnos dados de alta antes), se usa la
+     * que se haya escrito aquí o, como último recurso, la matrícula como folio.
      */
     private void llenarDesdePortal(com.eyesofter.sincronizacion.ClienteSuite.AlumnoPortal a) {
         String folio = txtCurpAlumno.getText().trim();
-        if (folio.isEmpty()) {
+        if (a.curp() != null && !a.curp().isBlank()) {
+            txtCurpAlumno.setText(a.curp());
+        } else if (folio.isEmpty()) {
+            // El portal aún no tiene su CURP: se usa la de un registro anterior de este equipo, si hay;
+            // si no, el campo queda vacío para escribirla (al enviar, el portal la completa).
             GestorBaseDatos.PacienteInfo previo = buscarPorMatricula(a.matricula());
-            folio = previo != null ? previo.curp : a.matricula();
-            txtCurpAlumno.setText(folio);
+            if (previo != null) txtCurpAlumno.setText(previo.curp);
         }
         txtMatricula.setText(a.matricula());
         txtNombreAlumno.setText(a.nombreCompleto());
@@ -146,7 +156,10 @@ public class ControladorRegistro {
             txtTelefonoTutor.setText(a.tutorTelefono());
             txtCorreoTutor.setText(a.tutorCorreo());
         }
-        StringBuilder aviso = new StringBuilder("Datos tomados del portal. ").append(a.estadoSeguimiento()).append('.');
+        StringBuilder aviso = new StringBuilder("Datos tomados del portal. ");
+        if (txtCurpAlumno.getText().isBlank()) aviso.append("El portal aún no tiene su CURP: escríbala. ");
+        if (a.tutorNombre().isBlank()) aviso.append("Aún no tiene tutor asignado: puede capturarlo abajo o continuar sin él. ");
+        aviso.append(a.estadoSeguimiento()).append('.');
         if (a.usaLentes()) aviso.append(" Usa lentes: que haga la prueba con ellos puestos.");
         if (!a.accesoAppTexto().isBlank()) aviso.append(" Entra a la app: ").append(a.accesoAppTexto().toLowerCase()).append('.');
         if (a.pendienteEspecialista()) aviso.append(" Recuerde a la familia acudir con el especialista; el resultado de hoy se agrega a su caso.");
@@ -167,7 +180,7 @@ public class ControladorRegistro {
      */
     @FXML
     private void guardarYContinuar() {
-        String curpA = txtCurpAlumno.getText().trim();
+        String curpA = Curp.normalizar(txtCurpAlumno.getText());
         String nombreA = txtNombreAlumno.getText().trim();
         String gradoA = txtGradoGrupo.getText().trim();
         String fechaNacA = (dpFechaNacimiento.getValue() != null) ? dpFechaNacimiento.getValue().toString() : "";
@@ -182,15 +195,21 @@ public class ControladorRegistro {
             showAlert("Falta el consentimiento", "Para evaluar a un menor de edad, la persona responsable debe conocer el aviso de privacidad y autorizar el tratamiento de sus datos (C-RC-08).");
             return;
         }
-        if (curpA.isEmpty() || nombreA.isEmpty() || (!esMayorEdad() && (curpT.isEmpty() || nombreT.isEmpty()))) {
-            showAlert("Información incompleta", esMayorEdad()
-                    ? "Capture al menos la CURP y el nombre de la persona paciente."
-                    : "Capture al menos la CURP y el nombre de la persona paciente y de su responsable.");
+        String problema = validar(curpA, nombreA, dpFechaNacimiento.getValue(), nombreT, telT,
+                GestorBaseDatos.buscarPacientePorCurp(curpA) != null);
+        if (problema != null) {
+            showAlert("Revise los datos", problema);
             return;
         }
+        if (fechaNacA.isEmpty() && Curp.fechaNacimiento(curpA) != null) fechaNacA = Curp.fechaNacimiento(curpA).toString();
+        // Tutor opcional: sin nombre se continúa sin tutor y se asigna después. Su CURP también es
+        // opcional: si no se sabe, se usa una llave local.
+        boolean conTutor = !esMayorEdad() && !nombreT.isEmpty();
+        if (conTutor && curpT.isEmpty()) curpT = GestorBaseDatos.llaveTutorLocal(curpA, telT);
+        if (!conTutor) curpT = "";
 
         try {
-            GestorBaseDatos.registrarTutor(curpT, nombreT, telT, correoT);
+            if (conTutor) GestorBaseDatos.registrarTutor(curpT, nombreT, telT, correoT);
             GestorBaseDatos.registrarPaciente(curpA, nombreA, fechaNacA, gradoA, curpT);
             com.eyesofter.sincronizacion.ColaSincronizacion.guardarMatricula(curpA, txtMatricula.getText());
             DialogoJornadaGrupo.marcarEvaluado(txtMatricula.getText());
@@ -209,6 +228,24 @@ public class ControladorRegistro {
             showAlert("Error de Base de Datos", "Ocurrió un error al guardar: " + ex.getMessage());
             ex.printStackTrace();
         }
+    }
+
+    /**
+     * Mismas reglas que el portal: CURP obligatoria y con formato válido (salvo registros anteriores
+     * de este equipo guardados con folio), la fecha debe coincidir con la CURP, nombre obligatorio y el
+     * tutor opcional; si se escribe su teléfono, de 10 dígitos. null = todo bien.
+     */
+    static String validar(String curp, String nombre, LocalDate fecha, String nombreTutor, String telefonoTutor, boolean yaRegistrado) {
+        if (curp == null || curp.isBlank()) return "La CURP del estudiante es obligatoria.";
+        if (!Curp.esValida(curp) && !yaRegistrado) return Curp.MENSAJE_FORMATO;
+        LocalDate deCurp = Curp.fechaNacimiento(curp);
+        if (deCurp != null && fecha != null && !deCurp.equals(fecha))
+            return "La fecha de nacimiento no coincide con la CURP (la CURP dice " + deCurp.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ").";
+        if (nombre == null || nombre.isBlank()) return "Escriba el nombre completo del estudiante.";
+        String tel = telefonoTutor == null ? "" : telefonoTutor.replaceAll("\\D", "");
+        if (!tel.isEmpty() && tel.length() != 10) return "El teléfono de contacto (del tutor) debe tener 10 dígitos.";
+        if (!tel.isEmpty() && (nombreTutor == null || nombreTutor.isBlank())) return "Escriba el nombre del tutor dueño de ese teléfono, o deje vacío el teléfono.";
+        return null;
     }
 
     /** Busca al alumno en el portal para tomar su matrícula sin capturarla a mano. */

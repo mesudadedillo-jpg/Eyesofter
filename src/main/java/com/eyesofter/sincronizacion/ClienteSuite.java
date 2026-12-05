@@ -50,9 +50,9 @@ public final class ClienteSuite {
                                String fechaNacimiento, boolean usaLentes,
                                String tutorNombre, String tutorTelefono, String tutorCorreo, String tutorParentesco,
                                String ultimoTamizaje, String ultimoSemaforo, String casoAbierto,
-                               String accesoApp) {
+                               String accesoApp, String curp) {
         public AlumnoPortal(String matricula, String nombre, String apellidos, String nivel, String grado, String grupo) {
-            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "", "");
+            this(matricula, nombre, apellidos, nivel, grado, grupo, "", false, "", "", "", "", "", "", "", "", "");
         }
         /**
          * Cómo entra a la app (a un menor nunca se le pide correo): con la cuenta de su tutor, con su
@@ -262,6 +262,14 @@ public final class ClienteSuite {
         } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
     }
 
+    /** {@code POST /api/escritorio/alumnos}: registra en el portal al alumno capturado aquí (por CURP, tutor opcional). */
+    public static Respuesta registrarAlumno(String json) {
+        try {
+            return enviar(peticion("/api/escritorio/alumnos").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8)));
+        } catch (IllegalStateException e) { return new Respuesta(0, e.getMessage()); }
+    }
+
     /** {@code POST /api/escritorio/incidencias} (C-RFNN-03): avisa a Enfermería que la sincronización falla. */
     public static Respuesta reportarIncidencia(String mensaje, int pendientes, String desdeIso) {
         JsonObject o = new JsonObject();
@@ -329,7 +337,7 @@ public final class ClienteSuite {
                     a.has("usaLentes") && !a.get("usaLentes").isJsonNull() && a.get("usaLentes").getAsBoolean(),
                     texto(a, "tutorNombre"), texto(a, "tutorTelefono"), texto(a, "tutorCorreo"), texto(a, "tutorParentesco"),
                     texto(a, "ultimoTamizaje"), texto(a, "ultimoSemaforo"), texto(a, "casoAbierto"),
-                    texto(a, "accesoApp")));
+                    texto(a, "accesoApp"), texto(a, "curp")));
         }
         return lista;
     }

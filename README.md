@@ -34,8 +34,24 @@ en el portal, *Usuarios → Editar*, asigna la escuela a la cuenta de Enfermerí
 | Reenviar pendientes ahora | Manda ya lo que quedó en la cola sin esperar el siguiente reintento |
 | Desconectar este equipo | Quita el acceso de esta computadora a los datos de la escuela |
 
-Ya conectado, el escritorio envía lo pendiente. Al registrar a un alumno captura su **matrícula del portal**
-o búscala con *Buscar matrícula en el portal* (mínimo 3 letras; ya no se puede descargar la lista completa).
+Ya conectado, el escritorio envía lo pendiente.
+
+### Registrar a un alumno: CURP obligatoria, tutor opcional
+
+Son las mismas reglas que en el portal y en la app:
+
+- **CURP obligatoria** y con formato válido. Al escribirla se llena sola la fecha de nacimiento, y si se escribe
+  otra fecha debe coincidir con la CURP.
+- **El tutor es opcional.** Si aún no se sabe quién es, basta CURP, nombre completo y grado/grupo: se continúa
+  y el tutor se asigna después (aquí mismo o en el portal, en la ficha del alumno → *Asignar tutor*).
+  La CURP del tutor también es opcional.
+- **El teléfono y el correo de contacto son los del tutor** (a un menor no se le piden). El teléfono, de 10 dígitos.
+- **No hace falta darlo de alta antes en el portal ni capturar su matrícula.** Al enviar el resultado, el
+  escritorio registra al alumno en el portal por su CURP (`POST /api/escritorio/alumnos`) y el portal le
+  genera la matrícula. Si ya existía, no se cambia nada de lo que capturó la escuela: solo se completa la
+  CURP y, si no tenía tutor, se le asigna el capturado aquí.
+
+También se puede buscar con *Buscar matrícula en el portal* (mínimo 3 letras, por nombre, matrícula o CURP).
 
 ### Trabajar en la escuela: jornada por grupo
 
@@ -47,7 +63,8 @@ atención con el especialista**, para recordárselo a la familia: el resultado n
 Al terminar una prueba y volver al registro, la lista del mismo grupo se abre sola para seguir con el siguiente.
 *Buscar matrícula en el portal* también llena todo el registro al elegir al alumno.
 
-Como el portal no guarda CURP, si no se captura se usa la matrícula como folio del paciente.
+Si el portal aún no tiene la CURP de un alumno (dado de alta antes de esta regla), el registro pide escribirla
+y, al enviar, el portal la completa.
 
 Para retirar el acceso a un equipo: pulsa **Desconectar este equipo** en esa computadora, o cambia la contraseña / desactiva en el
 portal la cuenta que lo autorizó (eso lo desvincula al instante desde el servidor).
