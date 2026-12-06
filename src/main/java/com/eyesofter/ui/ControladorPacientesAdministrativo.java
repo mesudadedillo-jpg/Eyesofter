@@ -100,6 +100,12 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         dialogo.setTitle("Nuevo paciente");
         TextField curp = new TextField(); curp.setPromptText("CURP del paciente");
         TextField nombre = new TextField(); nombre.setPromptText("Ej: Mateo Hernández García");
+        TextField edad = new TextField(); edad.setPromptText("Años cumplidos; se llena con la CURP");
+        // Igual que en el registro: la CURP trae la fecha de nacimiento y con ella la edad.
+        curp.textProperty().addListener((obs, antes, ahora) -> {
+            java.time.LocalDate f = com.eyesofter.registro.Curp.fechaNacimiento(ahora);
+            if (f != null) edad.setText(String.valueOf(java.time.Period.between(f, java.time.LocalDate.now()).getYears()));
+        });
         TextField grado = new TextField(); grado.setPromptText("Ej: 1° Primaria");
         TextField grupo = new TextField(); grupo.setPromptText("Ej: A");
         TextField tutor = new TextField(); tutor.setPromptText("Ej: Luis Alberto Hernández");
@@ -113,12 +119,13 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         GridPane campos = new GridPane(); campos.setHgap(12); campos.setVgap(10);
         campos.addRow(0, new Label("CURP *"), curp);
         campos.addRow(1, new Label("Nombre completo *"), nombre);
-        campos.addRow(2, new Label("Grupo escolar"), grupoEscolar);
-        campos.addRow(3, new Label("Grado"), grado);
-        campos.addRow(4, new Label("Grupo"), grupo);
-        campos.addRow(5, new Label("Tutor (opcional)"), tutor);
-        campos.addRow(6, new Label("Teléfono de contacto (del tutor)"), telefono);
-        campos.addRow(7, new Label("Correo de contacto (del tutor)"), correo);
+        campos.addRow(2, new Label("Edad (años) *"), edad);
+        campos.addRow(3, new Label("Grupo escolar"), grupoEscolar);
+        campos.addRow(4, new Label("Grado"), grado);
+        campos.addRow(5, new Label("Grupo"), grupo);
+        campos.addRow(6, new Label("Tutor (opcional)"), tutor);
+        campos.addRow(7, new Label("Teléfono de contacto (del tutor)"), telefono);
+        campos.addRow(8, new Label("Correo de contacto (del tutor)"), correo);
         dialogo.getDialogPane().setContent(campos);
 
         ButtonType agregar = new ButtonType("Agregar paciente", ButtonBar.ButtonData.OK_DONE);
@@ -128,7 +135,7 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
 
         dialogo.showAndWait().filter(r -> r == agregar).ifPresent(r -> {
             String problema = ControladorRegistro.validar(com.eyesofter.registro.Curp.normalizar(curp.getText()), nombre.getText(), null,
-                    tutor.getText(), telefono.getText(), false);
+                    edad.getText(), tutor.getText(), telefono.getText(), false);
             if (problema != null) {
                 aviso(Alert.AlertType.WARNING, "Revise los datos", problema);
                 return;

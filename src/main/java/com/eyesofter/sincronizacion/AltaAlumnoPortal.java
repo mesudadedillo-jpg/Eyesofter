@@ -57,6 +57,11 @@ public final class AltaAlumnoPortal {
         o.addProperty("nombre", nombre[0]);
         o.addProperty("apellidos", nombre[1]);
         if (p.fechaNacimiento != null && !p.fechaNacimiento.isBlank()) o.addProperty("fechaNacimiento", p.fechaNacimiento.trim());
+        // El servidor pide la edad junto con la CURP; se calcula con la fecha de nacimiento (hora de México).
+        java.time.LocalDate nacimiento = Curp.fechaNacimiento(curp);
+        try { if (p.fechaNacimiento != null && !p.fechaNacimiento.isBlank()) nacimiento = java.time.LocalDate.parse(p.fechaNacimiento.trim()); } catch (Exception ignored) { }
+        if (nacimiento != null)
+            o.addProperty("edad", java.time.Period.between(nacimiento, java.time.LocalDate.now(java.time.ZoneId.of("America/Mexico_City"))).getYears());
         o.addProperty("nivel", ngg[0]);
         o.addProperty("grado", Integer.parseInt(ngg[1]));
         o.addProperty("grupo", ngg[2]);

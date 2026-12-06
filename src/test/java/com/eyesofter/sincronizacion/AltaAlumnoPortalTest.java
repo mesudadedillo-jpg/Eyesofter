@@ -40,6 +40,9 @@ class AltaAlumnoPortalTest {
         assertEquals("Ruiz Pérez", o.get("apellidos").getAsString());
         assertEquals(3, o.get("grado").getAsInt());
         assertEquals("B", o.get("grupo").getAsString());
+        // La edad viaja junto con la CURP y sale de su fecha de nacimiento.
+        assertEquals(java.time.Period.between(java.time.LocalDate.of(2017, 8, 23),
+                java.time.LocalDate.now(java.time.ZoneId.of("America/Mexico_City"))).getYears(), o.get("edad").getAsInt());
         assertFalse(o.has("tutor"));
         assertFalse(o.has("matricula"));
     }

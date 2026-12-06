@@ -195,7 +195,7 @@ public class ControladorRegistro {
             showAlert("Falta el consentimiento", "Para evaluar a un menor de edad, la persona responsable debe conocer el aviso de privacidad y autorizar el tratamiento de sus datos (C-RC-08).");
             return;
         }
-        String problema = validar(curpA, nombreA, dpFechaNacimiento.getValue(), nombreT, telT,
+        String problema = validar(curpA, nombreA, dpFechaNacimiento.getValue(), txtEdad.getText(), nombreT, telT,
                 GestorBaseDatos.buscarPacientePorCurp(curpA) != null);
         if (problema != null) {
             showAlert("Revise los datos", problema);
@@ -235,16 +235,34 @@ public class ControladorRegistro {
      * de este equipo guardados con folio), la fecha debe coincidir con la CURP, nombre obligatorio y el
      * tutor opcional; si se escribe su teléfono, de 10 dígitos. null = todo bien.
      */
-    static String validar(String curp, String nombre, LocalDate fecha, String nombreTutor, String telefonoTutor, boolean yaRegistrado) {
+    static String validar(String curp, String nombre, LocalDate fecha, String edad, String nombreTutor, String telefonoTutor, boolean yaRegistrado) {
         if (curp == null || curp.isBlank()) return "La CURP del estudiante es obligatoria.";
         if (!Curp.esValida(curp) && !yaRegistrado) return Curp.MENSAJE_FORMATO;
         LocalDate deCurp = Curp.fechaNacimiento(curp);
         if (deCurp != null && fecha != null && !deCurp.equals(fecha))
             return "La fecha de nacimiento no coincide con la CURP (la CURP dice " + deCurp.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ").";
         if (nombre == null || nombre.isBlank()) return "Escriba el nombre completo del estudiante.";
+        String problemaEdad = validarEdad(edad, fecha != null ? fecha : deCurp, LocalDate.now());
+        if (problemaEdad != null) return problemaEdad;
         String tel = telefonoTutor == null ? "" : telefonoTutor.replaceAll("\\D", "");
         if (!tel.isEmpty() && tel.length() != 10) return "El teléfono de contacto (del tutor) debe tener 10 dígitos.";
         if (!tel.isEmpty() && (nombreTutor == null || nombreTutor.isBlank())) return "Escriba el nombre del tutor dueño de ese teléfono, o deje vacío el teléfono.";
+        return null;
+    }
+
+    /**
+     * La edad se pide siempre junto con la CURP (mismas reglas que el portal, la app y el servidor):
+     * obligatoria, en años cumplidos y, si se conoce la fecha de nacimiento, debe coincidir con ella.
+     */
+    static String validarEdad(String edad, LocalDate nacimiento, LocalDate hoy) {
+        if (edad == null || edad.isBlank()) return "Escriba la edad del estudiante (en años).";
+        int anios;
+        try { anios = Integer.parseInt(edad.trim()); } catch (NumberFormatException e) { return "La edad debe ser un número entero de años."; }
+        if (anios < 0 || anios > 120) return "La edad debe estar entre 0 y 120 años.";
+        if (nacimiento != null) {
+            int real = java.time.Period.between(nacimiento, hoy).getYears();
+            if (real != anios) return "La edad no coincide con la fecha de nacimiento de la CURP: debe ser " + real + " años.";
+        }
         return null;
     }
 
