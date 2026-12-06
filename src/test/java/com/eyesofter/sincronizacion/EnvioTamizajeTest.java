@@ -44,4 +44,20 @@ class EnvioTamizajeTest {
         assertNull(ClienteSuite.validarUrl("https://servidor.com"));
         assertNull(ClienteSuite.validarUrl("http://localhost:8080"));
     }
+
+    @Test
+    void cuerpoTamizajeLlevaCurpParaQueElServidorEncuentreAlAlumno() {
+        var o = ColaSincronizacion.cuerpoTamizaje("F-1", " gola150310mhgmpna2 ", "", "2026-12-01", "ROJO", "20/40", null, "");
+        assertNotNull(o, "sin matrícula pero con CURP válida sí se manda");
+        assertEquals("GOLA150310MHGMPNA2", o.get("curp").getAsString());
+        assertEquals("", o.get("matricula").getAsString());
+        assertFalse(o.has("agudezaOjoIzquierdo"));
+        assertFalse(o.has("observaciones"));
+
+        var conMatricula = ColaSincronizacion.cuerpoTamizaje("F-2", "FOLIO-LOCAL", "A123", "2026-12-01", "VERDE", null, null, null);
+        assertEquals("A123", conMatricula.get("matricula").getAsString());
+        assertFalse(conMatricula.has("curp"), "un folio local que no es CURP no se manda como CURP");
+
+        assertNull(ColaSincronizacion.cuerpoTamizaje("F-3", "NO-ES-CURP", " ", "2026-12-01", "VERDE", null, null, null));
+    }
 }

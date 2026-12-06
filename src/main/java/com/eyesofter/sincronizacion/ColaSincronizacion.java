@@ -256,6 +256,7 @@ public final class ColaSincronizacion {
         String folio = f[0], curp = f[1];
         int intentos = Integer.parseInt(f[7]) + 1;
         String matricula = obtenerMatricula(curp);
+        String motivoAlta = null;
         // Con CURP, el alumno se registra (o se completa: CURP y tutor que faltaban) en el portal antes de
         // mandar el resultado. Así ya no hace falta darlo de alta antes en el portal ni capturar su matrícula.
         if (Curp.esValida(curp)) {
@@ -268,25 +269,18 @@ public final class ColaSincronizacion {
                     long espera = Math.min(ESPERA_MAXIMA_MS, ESPERA_BASE_MS << Math.min(10, intentos - 1));
                     marcar(folio, Estado.PENDIENTE, intentos, System.currentTimeMillis() + espera, alta.motivo(), null);
                     ultimoResultado = alta.motivo() + " Se reintentará solo.";
-                } else {
-                    marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, alta.motivo(), null);
-                    ultimoResultado = alta.motivo();
+                    return;
                 }
-                return;
+                // El alta no se pudo (p. ej. falta el grado aquí), pero el alumno puede ya existir en el
+                // portal con esa CURP: el servidor lo busca por CURP. Si no existe, responde 422.
+                motivoAlta = alta.motivo();
             }
         }
-        if (matricula.isBlank()) {
+        JsonObject o = cuerpoTamizaje(folio, curp, matricula, f[2], f[3], f[4], f[5], f[6]);
+        if (o == null) {
             marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, "Falta la matrícula del portal para este alumno.", null);
             return;
         }
-        JsonObject o = new JsonObject();
-        o.addProperty("folio", folio);
-        o.addProperty("matricula", matricula);
-        o.addProperty("fecha", f[2]);
-        o.addProperty("semaforo", f[3]);
-        if (f[4] != null) o.addProperty("agudezaOjoDerecho", f[4]);
-        if (f[5] != null) o.addProperty("agudezaOjoIzquierdo", f[5]);
-        if (f[6] != null && !f[6].isBlank()) o.addProperty("observaciones", f[6]);
 
         ClienteSuite.Respuesta r = ClienteSuite.enviarTamizaje(o.toString());
         if (r.exito()) {
@@ -294,7 +288,8 @@ public final class ColaSincronizacion {
             marcar(folio, Estado.ENVIADO, intentos, 0, null, caso);
             ultimoResultado = "Último envío correcto: " + folio + (caso != null ? " · caso " + caso : "");
         } else if (r.codigo() == 400 || r.codigo() == 422) {
-            String motivo = r.codigo() == 422 ? "El portal no tiene un alumno con la matrícula " + matricula + ". Corríjala o dé de alta al alumno en el portal."
+            String motivo = r.codigo() == 422 && motivoAlta != null ? motivoAlta
+                    : r.codigo() == 422 ? "El portal no tiene un alumno con " + (matricula.isBlank() ? "la CURP " + curp : "la matrícula " + matricula) + ". Corríjala o dé de alta al alumno en el portal."
                     : "El portal rechazó los datos: " + r.mensajeError();
             marcar(folio, Estado.REQUIERE_ATENCION, intentos, 0, motivo, null);
             ultimoResultado = motivo;
@@ -306,6 +301,28 @@ public final class ColaSincronizacion {
             marcar(folio, Estado.PENDIENTE, intentos, System.currentTimeMillis() + espera, motivo, null);
             ultimoResultado = motivo + " Se reintentará solo.";
         }
+    }
+
+    /**
+     * Cuerpo de {@code POST /api/escritorio/tamizajes}. Manda la CURP (si es válida) además de la
+     * matrícula: el servidor usa la matrícula y, si falta, encuentra al alumno por CURP.
+     * null si no hay ni matrícula ni CURP válida.
+     */
+    static JsonObject cuerpoTamizaje(String folio, String curp, String matricula, String fecha, String semaforo,
+                                     String od, String oi, String observaciones) {
+        String curpValida = Curp.esValida(curp) ? Curp.normalizar(curp) : null;
+        String mat = matricula == null ? "" : matricula.trim();
+        if (mat.isBlank() && curpValida == null) return null;
+        JsonObject o = new JsonObject();
+        o.addProperty("folio", folio);
+        o.addProperty("matricula", mat);
+        if (curpValida != null) o.addProperty("curp", curpValida);
+        o.addProperty("fecha", fecha);
+        o.addProperty("semaforo", semaforo);
+        if (od != null) o.addProperty("agudezaOjoDerecho", od);
+        if (oi != null) o.addProperty("agudezaOjoIzquierdo", oi);
+        if (observaciones != null && !observaciones.isBlank()) o.addProperty("observaciones", observaciones);
+        return o;
     }
 
     private static void marcar(String folio, Estado estado, int intentos, long proximo, String error, String caso) {
