@@ -128,14 +128,13 @@ public final class Navegador {
         if (recurso.endsWith("Splash.fxml") || recurso.endsWith("Acceso.fxml") || recurso.endsWith("PanelAdministrativo.fxml")) return contenedor;
         Button volver = new Button("←");
         Button avanzar = new Button("→");
-        Button salir = new Button("Salir");
-        volver.getStyleClass().add("boton-regreso-global"); avanzar.getStyleClass().add("boton-regreso-global"); salir.getStyleClass().add("boton-salir");
+        volver.getStyleClass().add("boton-regreso-global"); avanzar.getStyleClass().add("boton-regreso-global");
         // Siempre visible y accionable: si no hay historial, vuelve al panel seguro.
         volver.setDisable(false);
         volver.setOnAction(evento -> { if (historial.isEmpty()) volverAlPanelAdministrativo(stage); else volver(stage); });
         avanzar.setOnAction(evento -> avanzar(stage));
-        salir.setOnAction(evento -> ConfirmacionSalida.mostrar(stage));
-        javafx.scene.layout.HBox navegacion = new javafx.scene.layout.HBox(6, volver, avanzar, salir);
+        // Sin botón «Salir»: para cerrar la app se usa la X de la ventana (también pide confirmación).
+        javafx.scene.layout.HBox navegacion = new javafx.scene.layout.HBox(6, volver, avanzar);
         // StackPane redimensionaba esta HBox hasta ocupar toda la escena. Aunque
         // fuese transparente, su área recibía los clics antes que la vista actual.
         // Se limita al tamaño de sus botones para que el resto de la pantalla siga

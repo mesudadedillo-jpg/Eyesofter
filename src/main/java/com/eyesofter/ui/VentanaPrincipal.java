@@ -65,7 +65,7 @@ public final class VentanaPrincipal {
         stage.setMinHeight(ALTO_MINIMO);
         stage.setMaximized(true);         // arranca maximizada, con la barra de Windows visible
 
-        // El botón X de Windows pide la misma confirmación que el botón "Salir" de la app,
+        // El botón X de Windows pide confirmación antes de cerrar la app,
         // para no cancelar una prueba activa por accidente.
         stage.setOnCloseRequest(evento -> {
             evento.consume();             // evita que la ventana se cierre sola

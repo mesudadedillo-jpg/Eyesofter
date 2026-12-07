@@ -5,7 +5,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
-/** El cierre siempre se confirma, tanto con el botón "Salir" como con la X de Windows. */
+/** El cierre siempre se confirma: la X de Windows abre este aviso antes de cerrar la app. */
 final class ConfirmacionSalida {
     private ConfirmacionSalida() { }
     static void mostrar(Stage stage) {
