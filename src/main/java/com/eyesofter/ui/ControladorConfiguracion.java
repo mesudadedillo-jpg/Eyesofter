@@ -69,7 +69,7 @@ public class ControladorConfiguracion {
             stage.setTitle("EYESOFTER · Configuración del entorno");
             Scene escena = new Scene(PantallaAdaptable.envolver(root, true));
             TemaAplicacion.aplicar(escena);
-            stage.setScene(escena);
+            VentanaPrincipal.cambiarEscena(stage, escena);   // conserva el tamaño de la ventana
             VentanaPrincipal.aplicar(stage);
 
             stage.show();

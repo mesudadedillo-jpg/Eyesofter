@@ -133,7 +133,7 @@ public class ControladorPantallaTest {
             System.err.println("⚠️ CSS no encontrado.");
         }
 
-        stagePrincipal.setScene(scene);
+        VentanaPrincipal.cambiarEscena(stagePrincipal, scene);
 
         // MODIFICACIÓN 3: Configuración de Kiosco (Evitar minimizar, maximizado fijo)
         VentanaPrincipal.aplicar(stagePrincipal);
@@ -184,7 +184,7 @@ public class ControladorPantallaTest {
         lblOptotipo.setStyle("-fx-font-size: 150px; -fx-font-weight: bold; -fx-text-fill: black;");
 
         rootPantalla.getChildren().addAll(lblIndicacionTest, lblOptotipo);
-        stagePrincipal.setScene(new Scene(rootPantalla));
+        VentanaPrincipal.cambiarEscena(stagePrincipal, new Scene(rootPantalla));
 
         new Thread(() -> {
             try {
@@ -282,7 +282,7 @@ public class ControladorPantallaTest {
             Scene escenaFin = new Scene(fondoFin);
             try { escenaFin.getStylesheets().add(ControladorPantallaTest.class.getResource("/css/estilos.css").toExternalForm()); } catch (Exception e) {}
 
-            stagePrincipal.setScene(escenaFin);
+            VentanaPrincipal.cambiarEscena(stagePrincipal, escenaFin);
             VentanaPrincipal.aplicar(stagePrincipal);
         });
     }

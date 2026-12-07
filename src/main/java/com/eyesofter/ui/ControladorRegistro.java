@@ -54,7 +54,7 @@ public class ControladorRegistro {
             controlador.inicializar(stage);
 
             stage.setTitle("EYESOFTER · Registro de paciente");
-            stage.setScene(new Scene(PantallaAdaptable.envolver(root, true)));
+            VentanaPrincipal.cambiarEscena(stage, new Scene(PantallaAdaptable.envolver(root, true)));   // conserva el tamaño de la ventana
 
             VentanaPrincipal.aplicar(stage);
 

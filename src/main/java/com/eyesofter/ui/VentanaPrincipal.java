@@ -28,6 +28,34 @@ public final class VentanaPrincipal {
     /** La ventana principal de la app (o null si todavía no se abre). La usa AvisoEnVentana. */
     public static Stage principal() { return instalado; }
 
+    /**
+     * Cambia la escena completa de la ventana SIN perder su tamaño.
+     *
+     * <p>Problema: cuando una pantalla hace {@code stage.setScene(new Scene(...))} sobre una
+     * ventana maximizada, JavaFX la encoge al tamaño "preferido" del formulario nuevo, aunque
+     * Windows la sigue marcando como maximizada (se veía angosta y pegada a la izquierda, con
+     * el escritorio a un lado). Aquí se recuerda cómo estaba la ventana y se deja igual:
+     * si estaba maximizada se vuelve a maximizar; si no, se le regresan posición y tamaño.</p>
+     */
+    public static void cambiarEscena(Stage stage, javafx.scene.Scene escena) {
+        boolean maximizada = stage.isMaximized();
+        boolean conTamano = stage.getScene() != null && stage.getWidth() > 0;
+        double x = stage.getX(), y = stage.getY(), ancho = stage.getWidth(), alto = stage.getHeight();
+
+        stage.setScene(escena);
+
+        if (maximizada) {
+            // Quitar y volver a poner el maximizado obliga a JavaFX a ocupar toda el área de trabajo.
+            stage.setMaximized(false);
+            stage.setMaximized(true);
+        } else if (conTamano) {
+            stage.setX(x);
+            stage.setY(y);
+            stage.setWidth(ancho);
+            stage.setHeight(alto);
+        }
+    }
+
     public static void aplicar(Stage stage) {
         if (instalado == stage) return;   // ya se configuró esta ventana
         instalado = stage;
