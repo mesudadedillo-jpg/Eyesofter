@@ -183,7 +183,7 @@ final class TarjetaConexionSuite {
                             Platform.runLater(() -> {
                                 vinculo.setText(pasos(true));
                                 estado.setText(base + (eq.exito()
-                                    ? ". ✓ Equipo conectado a la escuela (autorizado por " + eq.json().get("usuario").getAsString() + ")."
+                                    ? ". ✓ Equipo conectado a la escuela (autorizado por " + eq.json().get("usuario").getAsString() + ")." + escuelas(eq)
                                     : ClienteSuite.equipoNoVinculado(eq) ? ". ⚠ La conexión del equipo ya no es válida (se cambió la contraseña o se desactivó la cuenta que lo autorizó): vuelva a conectarlo." : ". ⚠ " + eq.mensajeError()));
                             });
                         }, "probar-equipo");
@@ -216,6 +216,20 @@ final class TarjetaConexionSuite {
         tarjeta.getStyleClass().add("tarjeta-admin");
         refrescar.run();
         return tarjeta;
+    }
+
+    /** "Escuela «X»: 120 alumnos en el portal." según GET /api/escritorio/equipo (vacío con un servidor anterior). */
+    private static String escuelas(ClienteSuite.Respuesta eq) {
+        var j = eq.json();
+        if (!j.has("escuelas")) return "";
+        var lista = com.eyesofter.sincronizacion.DiagnosticoPortal.escuelas(j);
+        if (lista.isEmpty()) return "\n⚠ Esa cuenta no tiene escuela asignada en el portal: Dirección debe asignársela en la web (Usuarios → Editar).";
+        StringBuilder sb = new StringBuilder();
+        for (var e : lista)
+            sb.append("\n").append(e.alumnos() > 0 ? "✓ " : "⚠ ").append("Escuela «").append(e.nombre()).append("»: ")
+              .append(e.alumnos()).append(e.alumnos() == 1 ? " alumno" : " alumnos").append(" en el portal")
+              .append(e.alumnos() > 0 ? ". Se ven en «Portal en vivo»." : " (por eso «Portal en vivo» no muestra grupos).");
+        return sb.toString();
     }
 
     /** Los 3 pasos para trabajar con datos de la escuela, con su estado. servidor: null = sin comprobar. */

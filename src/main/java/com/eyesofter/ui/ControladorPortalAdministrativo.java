@@ -4,6 +4,7 @@ import com.eyesofter.config.AppConfig;
 import com.eyesofter.config.SesionPortal;
 import com.eyesofter.sincronizacion.ClienteSuite;
 import com.eyesofter.sincronizacion.DatosPortal;
+import com.eyesofter.sincronizacion.DiagnosticoPortal;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -12,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 import java.time.Instant;
@@ -42,9 +44,13 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
     @FXML private TableView<ClienteSuite.GrupoPortal> tablaGrupos;
     @FXML private TableView<ClienteSuite.AlumnoPortal> tablaAlumnos;
     @FXML private Label lblGrupos;
+    @FXML private VBox cajaDiagnostico;
+    @FXML private Label lblDiagnosticoTitulo, lblDiagnostico;
 
     private final AtomicBoolean consultando = new AtomicBoolean(false);
     private boolean detenido;
+    /** Última respuesta de GET /api/escritorio/equipo; se vuelve a pedir al abrir la vista y con «Actualizar». */
+    private volatile ClienteSuite.Respuesta equipo;
 
     @FXML private void initialize() {
         SesionPortal.Cuenta cuenta = SesionPortal.actual();
@@ -104,6 +110,7 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
     /** Botón "Actualizar": también reintenta si se había detenido por falta de sesión. */
     @FXML private void reintentar() {
         detenido = false;
+        equipo = null;
         actualizarAhora();
     }
 
@@ -118,15 +125,24 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
             // Grupos de la escuela: con la conexión del EQUIPO (no con la sesión).
             List<ClienteSuite.GrupoPortal> grupos = List.of();
             String errorGrupos;
+            boolean gruposOk = false;
             if (AppConfig.TOKEN_EQUIPO.isBlank()) errorGrupos = "Este equipo no está conectado a la escuela: vaya a Configuración → Conexión con EYESOFTER Suite → «Conectar con mi cuenta».";
             else {
-                try { grupos = ClienteSuite.grupos(); errorGrupos = ""; }
+                try { grupos = ClienteSuite.grupos(); errorGrupos = ""; gruposOk = true; }
                 catch (Exception e) { errorGrupos = e.getMessage(); }
             }
             List<ClienteSuite.GrupoPortal> finGrupos = grupos;
             String finError = errorGrupos;
+            // Quién conectó el equipo y con qué escuelas (una vez; «Actualizar» lo vuelve a pedir).
+            ClienteSuite.Respuesta eq = AppConfig.TOKEN_EQUIPO.isBlank() ? null : equipo;
+            if (!AppConfig.TOKEN_EQUIPO.isBlank() && (eq == null || !eq.exito())) { eq = ClienteSuite.equipo(); equipo = eq; }
+            SesionPortal.Cuenta cuenta = SesionPortal.actual();
+            DiagnosticoPortal.Resultado diag = DiagnosticoPortal.evaluar(new DiagnosticoPortal.Entrada(
+                    cuenta == null ? null : cuenta.correo(), !token.isBlank(), fin, eq,
+                    gruposOk ? Integer.valueOf(grupos.size()) : null, errorGrupos));
             Platform.runLater(() -> {
                 try {
+                    mostrarDiagnostico(diag);
                     mostrar(fin);
                     lblGrupos.setText(finError.isBlank() ? "Elija un grupo para ver a sus alumnos, sus tutores y cómo va su seguimiento." : "⚠ " + finError);
                     reemplazar(tablaGrupos, finGrupos);
@@ -135,6 +151,14 @@ public class ControladorPortalAdministrativo implements VistaAdministrativa {
         }, "portal-en-vivo");
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    private void mostrarDiagnostico(DiagnosticoPortal.Resultado r) {
+        String simbolo = switch (r.nivel()) { case OK -> "✓ "; case AVISO -> "⚠ "; case ERROR -> "✗ "; };
+        lblDiagnosticoTitulo.setText(simbolo + r.titulo());
+        lblDiagnostico.setText(r.texto());
+        cajaDiagnostico.getStyleClass().removeAll("diagnostico-ok", "diagnostico-aviso", "diagnostico-error");
+        cajaDiagnostico.getStyleClass().add(switch (r.nivel()) { case OK -> "diagnostico-ok"; case AVISO -> "diagnostico-aviso"; case ERROR -> "diagnostico-error"; });
     }
 
     private void mostrar(DatosPortal.Instantanea d) {
