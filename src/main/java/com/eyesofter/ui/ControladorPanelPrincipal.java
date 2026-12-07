@@ -42,6 +42,7 @@ public class ControladorPanelPrincipal implements ControladorDeVista {
     }
 
     @FXML private void cerrarSesion() {
+        com.eyesofter.config.SesionGuardada.borrar();   // la próxima vez pedirá usuario y contraseña
         Navegador.mostrar(stage, "/fxml/Acceso.fxml", "EYESOFTER · Iniciar sesión");
     }
 

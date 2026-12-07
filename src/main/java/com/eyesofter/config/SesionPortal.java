@@ -71,6 +71,17 @@ public final class SesionPortal {
         token = "";
     }
 
+    /** Lo usa {@link SesionGuardada} para volver a abrir la sesión guardada al iniciar la app. */
+    static void restaurar(Cuenta cuenta, String tokenGuardado) {
+        actual = cuenta;
+        token = tokenGuardado == null ? "" : tokenGuardado;
+    }
+
+    /** Solo Dirección y Enfermería usan el escritorio (también al recuperar una sesión guardada). */
+    static boolean rolPermitido(String rol) {
+        return rol != null && ROLES_PERMITIDOS.contains(rol);
+    }
+
     /** ¿Parece un correo? Los usuarios locales (root, etc.) no llevan "@". */
     public static boolean esCorreo(String usuario) {
         return usuario != null && usuario.contains("@");

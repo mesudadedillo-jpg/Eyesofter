@@ -2,6 +2,9 @@ package com.eyesofter.ui;
 
 import com.eyesofter.config.AppConfig;
 import com.eyesofter.config.ConfiguracionUsuarios;
+import com.eyesofter.config.SesionGuardada;
+import com.eyesofter.config.SesionPortal;
+import com.eyesofter.sincronizacion.VinculacionAutomatica;
 import com.eyesofter.db.GestorBaseDatos;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -49,11 +52,32 @@ public class ControladorSplash implements ControladorDeVista {
             barraProgreso.setProgress(progreso);
             int indice = Math.min(estados.length - 1, (int) Math.ceil(progreso * estados.length) - 1);
             lblEstado.setText(estados[Math.max(0, indice)]);
-            if (progreso >= 1.0) {
-                Navegador.mostrar(stage, "/fxml/Acceso.fxml", "EYESOFTER · Iniciar sesión");
-            }
+            if (progreso >= 1.0) abrirSiguientePantalla();
         }));
         linea.setCycleCount(4);
         linea.play();
+    }
+
+    /**
+     * Si la sesión quedó abierta la última vez (no se pulsó «Cerrar sesión»), entra directo al
+     * panel; si no, muestra la pantalla de acceso.
+     */
+    private void abrirSiguientePantalla() {
+        if (!SesionGuardada.restaurar()) {
+            Navegador.mostrar(stage, "/fxml/Acceso.fxml", "EYESOFTER · Iniciar sesión");
+            return;
+        }
+        Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
+        String token = SesionPortal.token();
+        if (SesionPortal.actual() != null && token.isBlank()) {
+            // Cuenta del portal cuyo token ya venció: lo local funciona; «Portal en vivo» no.
+            Animaciones.aviso(stage, "Tu sesión sigue abierta, pero la conexión con el portal venció. "
+                    + "Para ver «Portal en vivo», cierra sesión y vuelve a entrar.");
+        } else if (!token.isBlank()) {
+            // Igual que al iniciar sesión: deja el equipo conectado a la escuela y baja los datos.
+            Thread hilo = new Thread(() -> VinculacionAutomatica.asegurar(token), "vincular-sesion-guardada");
+            hilo.setDaemon(true);
+            hilo.start();
+        }
     }
 }

@@ -147,6 +147,8 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
                 .ifPresent(respuesta -> {
                     ultimaSeccion = VISTA_INICIAL;
                     com.eyesofter.config.SesionPortal.cerrar();
+                    // Solo aquí se olvida la sesión: cerrar la ventana NO la cierra.
+                    com.eyesofter.config.SesionGuardada.borrar();
                     Navegador.mostrar(stage, "/fxml/Acceso.fxml", "EYESOFTER · Iniciar sesión");
                 });
     }

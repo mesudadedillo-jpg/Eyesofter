@@ -113,6 +113,8 @@ public class ControladorAcceso implements ControladorDeVista {
         // Se guarda el usuario que acaba de iniciar sesión
         SesionPortal.cerrar();
         ConfiguracionUsuarios.setUsuarioSesionActual(usuario);
+        // La sesión se conserva aunque se cierre la app, hasta pulsar «Cerrar sesión».
+        com.eyesofter.config.SesionGuardada.guardarLocal(ConfiguracionUsuarios.getUsuarioSesionActual());
 
         Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
     }
@@ -172,6 +174,8 @@ public class ControladorAcceso implements ControladorDeVista {
         if (r.exito()) {
             idTokenPendiente = null;
             ConfiguracionUsuarios.setUsuarioSesionActual(r.cuenta().correo());
+            // Se guarda la cuenta y su token para no pedir la contraseña al volver a abrir la app.
+            com.eyesofter.config.SesionGuardada.guardarPortal(r.cuenta(), SesionPortal.token());
             Navegador.mostrar(stage, "/fxml/PanelAdministrativo.fxml", "EYESOFTER · Panel de control");
             if (r.sinConexion()) Animaciones.aviso(stage, "Entraste sin conexión con la última cuenta usada en este equipo. "
                     + "Los tamizajes se guardan y se envían cuando vuelva el internet.");
