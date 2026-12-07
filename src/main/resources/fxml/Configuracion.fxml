@@ -25,7 +25,7 @@
         <!-- Tarjeta Central Mágica -->
         <VBox alignment="CENTER" spacing="14.0" styleClass="contenedor-principal" maxWidth="800" maxHeight="-Infinity">
             <children>
-                <HBox alignment="CENTER_LEFT" spacing="8"><Button text="← Regresar" onAction="#volver" styleClass="boton-secundario"/><Button text="Salir" onAction="#salirAplicacion" styleClass="boton-salir"/></HBox>
+                <HBox alignment="CENTER_LEFT" spacing="8"><Button text="← Regresar" onAction="#volver" styleClass="boton-secundario"/></HBox>
 
                 <!-- Título -->
                 <Label text="Configuración del entorno" styleClass="etiqueta-titulo" style="-fx-font-size: 38px;" />

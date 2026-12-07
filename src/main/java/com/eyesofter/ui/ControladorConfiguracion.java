@@ -30,7 +30,6 @@ public class ControladorConfiguracion {
         if (stagePrincipal == null) return;
         Navegador.volverAlPanelAdministrativo(stagePrincipal);
     }
-    @FXML private void salirAplicacion() { if (stagePrincipal != null) ConfirmacionSalida.mostrar(stagePrincipal); }
 
     // --- ELEMENTOS INYECTADOS DESDE FXML ---
     @FXML private Label lblAlumno;

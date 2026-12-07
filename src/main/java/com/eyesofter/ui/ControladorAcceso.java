@@ -252,7 +252,6 @@ public class ControladorAcceso implements ControladorDeVista {
         }
     }
 
-    @FXML private void salirAplicacion() { ConfirmacionSalida.mostrar(stage); }
 
     @FXML
     private void mostrarAccesoInicial() {

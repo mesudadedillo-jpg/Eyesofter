@@ -72,7 +72,6 @@
                     </children>
                 </VBox>
                 <Button fx:id="btnAccesoInicial" text="Consultar acceso inicial" onAction="#mostrarAccesoInicial" styleClass="boton-enlace" />
-                <Button text="Salir de la aplicación" onAction="#salirAplicacion" styleClass="boton-salir" maxWidth="Infinity" />
             </children>
             <padding><Insets top="30" right="38" bottom="30" left="38" /></padding>
         </VBox>

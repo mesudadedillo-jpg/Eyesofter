@@ -151,7 +151,6 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
                 });
     }
 
-    @FXML private void salirAplicacion() { ConfirmacionSalida.mostrar(stage); }
 
     // ----------------------------------------------------------------- historial con caché
 
