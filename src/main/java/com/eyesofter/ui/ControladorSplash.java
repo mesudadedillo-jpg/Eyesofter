@@ -32,6 +32,8 @@ public class ControladorSplash implements ControladorDeVista {
         com.eyesofter.sincronizacion.ColaSincronizacion.iniciar();
         // Conexión directa (fase 2): trae los alumnos del portal al iniciar y cada 2 minutos.
         com.eyesofter.db.AlumnosSuite.iniciarDescargaAutomatica();
+        // Por la API (sin contraseña de la base): grupos y alumnos del portal cada 15 s.
+        com.eyesofter.sincronizacion.DescargaPortal.iniciar();
         iniciarCarga();
     }
 

@@ -20,7 +20,10 @@ public final class VinculacionAutomatica {
             return new Resultado(!AppConfig.TOKEN_EQUIPO.isBlank(), false, "");
         if (!AppConfig.TOKEN_EQUIPO.isBlank()) {
             ClienteSuite.Respuesta eq = ClienteSuite.equipo();
-            if (eq.exito() || eq.codigo() == 0) return new Resultado(true, false, ""); // vigente (o sin red: no se toca)
+            if (eq.exito() || eq.codigo() == 0) {   // vigente (o sin red: no se toca)
+                DescargaPortal.pedirAhora();        // al entrar, traer de inmediato lo del portal
+                return new Resultado(true, false, "");
+            }
         }
         ClienteSuite.Respuesta r = ClienteSuite.vincularConSesion(tokenSesion, AppConfig.NOMBRE_EQUIPO);
         if (r.exito() && r.json().has("token")) {
@@ -29,6 +32,7 @@ public final class VinculacionAutomatica {
             AppConfig.VINCULADO_POR = j.has("usuario") ? j.get("usuario").getAsString() : "";
             AppConfig.guardar();
             ColaSincronizacion.reintentarTodo();
+            DescargaPortal.pedirAhora();
             return new Resultado(true, true, "Este equipo quedó conectado a la escuela con tu cuenta (" + AppConfig.VINCULADO_POR
                     + "). Ya puedes buscar alumnos del portal, usar la jornada por grupo y enviar tamizajes.");
         }

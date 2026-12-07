@@ -33,8 +33,9 @@ final class TarjetaConexionSuite {
     static VBox crear() {
         Label titulo = new Label("Conexión con EYESOFTER Suite");
         titulo.getStyleClass().add("subtitulo-seccion");
-        Label descripcion = new Label("Para trabajar con los datos de la escuela (alumnos, grupos, envío de resultados y Portal en vivo) "
-                + "se necesitan los 3 pasos de abajo en verde. Si no hay internet, los resultados se guardan aquí y se reenvían solos.");
+        Label descripcion = new Label("Al iniciar sesión con una cuenta de Dirección o Enfermería, este equipo se conecta solo a la escuela "
+                + "y trae sus alumnos y grupos cada " + com.eyesofter.sincronizacion.DescargaPortal.SEGUNDOS_ENTRE_DESCARGAS
+                + " segundos. Lo que se capture aquí se envía al portal al momento; si no hay internet, se guarda y se reenvía solo.");
         descripcion.setWrapText(true);
         descripcion.getStyleClass().add("etiqueta-subtitulo");
 
@@ -86,8 +87,10 @@ final class TarjetaConexionSuite {
         Button conectarSesion = new Button("Conectar con mi cuenta");
         conectarSesion.getStyleClass().add("boton-primario");
         conectarSesion.setTooltip(new Tooltip("Conecta este equipo a tu escuela usando la cuenta con la que iniciaste sesión. No abre el navegador."));
-        conectarSesion.setVisible(conSesion);
-        conectarSesion.setManaged(conSesion);
+        // Solo como respaldo: si por algo el equipo no quedó conectado al entrar, se puede reintentar aquí.
+        boolean mostrarConectar = conSesion && AppConfig.TOKEN_EQUIPO.isBlank();
+        conectarSesion.setVisible(mostrarConectar);
+        conectarSesion.setManaged(mostrarConectar);
         Button vincular = new Button(conSesion ? "Conectar con otra cuenta…" : "Conectar con una cuenta del portal…");
         vincular.getStyleClass().add(conSesion ? "boton-secundario" : "boton-primario");
         vincular.setTooltip(new Tooltip("Abre el navegador con un código: alguien de Dirección o Enfermería inicia sesión y autoriza este equipo."));
@@ -95,6 +98,10 @@ final class TarjetaConexionSuite {
         desvincular.getStyleClass().add("boton-secundario");
         desvincular.setTooltip(new Tooltip("Este equipo deja de ver datos de la escuela. Los resultados nuevos se guardan aquí hasta volver a conectarlo."));
         desvincular.setDisable(AppConfig.TOKEN_EQUIPO.isBlank());
+        // La conexión es automática con la sesión: ya no se muestran los botones para vincular con
+        // otra cuenta (navegador + código) ni para desconectar el equipo a mano.
+        vincular.setVisible(false); vincular.setManaged(false);
+        desvincular.setVisible(false); desvincular.setManaged(false);
         Button reintentar = new Button("Reenviar pendientes ahora");
         reintentar.getStyleClass().add("boton-secundario");
         reintentar.setTooltip(new Tooltip("Vuelve a intentar enviar al portal los resultados que no se pudieron enviar."));
