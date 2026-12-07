@@ -69,7 +69,11 @@ public final class PantallaAdaptable extends Region {
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
         scroll.setFocusTraversable(false);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; -fx-background-insets: 0;");
+        // Sin "-fx-background: transparent": JavaFX calcula de ese valor el color del texto de las
+        // etiquetas sin estilo propio y, con "transparente", las pintaba en BLANCO (invisibles sobre
+        // fondo blanco: datos de contacto de la ficha, etiquetas de Configuración…). El área visible
+        // (viewport) ya es transparente en el tema de JavaFX, así que no hace falta.
+        scroll.setStyle("-fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0;");
         scroll.getTransforms().add(escala);
 
         aviso.setManaged(false);

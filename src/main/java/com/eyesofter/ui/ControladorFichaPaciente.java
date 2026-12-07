@@ -19,11 +19,21 @@ import java.util.List;
 public class ControladorFichaPaciente {
 
     @FXML private Label lblNombre, lblFolio, lblGrado, lblTutor, lblTelefono, lblCorreo, lblCitas;
+    @FXML private Label lblIniciales;   // círculo con las iniciales del paciente
     @FXML private TableView<GestorBaseDatos.EvaluacionInfo> tablaEvaluaciones;
     @FXML private TableColumn<GestorBaseDatos.EvaluacionInfo, String> colFecha, colAgudeza, colIshihara, colOrientacion;
 
     private ControladorPanelAdministrativo panel;
     private GestorBaseDatos.PacienteInfo paciente;
+
+    /** "Abril Ortiz Solís" → "AO": primera letra del nombre y del primer apellido. */
+    static String iniciales(String nombre) {
+        if (nombre == null || nombre.isBlank()) return "··";
+        String[] partes = nombre.trim().split("\\s+");
+        String a = partes[0].substring(0, 1);
+        String b = partes.length > 1 ? partes[1].substring(0, 1) : "";
+        return (a + b).toUpperCase(java.util.Locale.ROOT);
+    }
 
     public void setPanelAdministrativo(ControladorPanelAdministrativo panel) {
         this.panel = panel;
@@ -33,6 +43,7 @@ public class ControladorFichaPaciente {
         this.paciente = paciente;
 
         lblNombre.setText(valor(paciente.nombre));
+        if (lblIniciales != null) lblIniciales.setText(iniciales(paciente.nombre));
         lblFolio.setText(valor(paciente.curp));
         lblGrado.setText(valor(paciente.gradoGrupo));
         lblTutor.setText(valor(paciente.nombreTutor));

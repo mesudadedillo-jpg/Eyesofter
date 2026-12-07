@@ -816,3 +816,149 @@
 .tema-oscuro .aviso-mensaje { -fx-text-fill: #B9CCEB; }
 .tema-oscuro .aviso-boton-secundario { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; -fx-border-color: #34507F; }
 .tema-oscuro .aviso-boton-secundario:hover { -fx-background-color: #1A3266; }
+
+/* =====================================================================================
+   Controles con el mismo estilo que el portal web y la app móvil
+   ---------------------------------------------------------------------------------
+   JavaFX dibuja sus controles con el tema "Modena" (gris, esquinas casi rectas). Aquí se
+   cambian por los colores de EYESOFTER Suite (los mismos de site.css del portal):
+     azul rey #004AAD · azul vivo #1565D8 · marino #0F2054 · celeste #7EA9E0
+     fondo suave #E3EDFC / #F2F7FF · texto secundario #4A5578 · borde rgba(0,74,173,.12)
+   ===================================================================================== */
+
+/* ---------- Pestañas: como los "nav-pills" del portal (píldoras, la activa en azul) ---------- */
+.tab-pane > .tab-header-area { -fx-padding: 4px 0 12px 0; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; -fx-effect: null; }
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #F2F7FF; -fx-background-insets: 0 6px 0 0; -fx-background-radius: 999px;
+    -fx-border-color: transparent; -fx-padding: 7px 18px 7px 18px; -fx-cursor: hand;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:hover { -fx-background-color: #E3EDFC; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-background-color: #004AAD; }
+.tab-pane > .tab-header-area > .headers-region > .tab .tab-label { -fx-text-fill: #33406B; -fx-font-size: 14px; -fx-font-weight: 700; }
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label { -fx-text-fill: #FFFFFF; }
+.tab-pane > .tab-header-area > .headers-region > .tab .focus-indicator { -fx-border-color: transparent; -fx-background-color: transparent; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; -fx-padding: 0; }
+.tema-oscuro .tab-pane > .tab-header-area > .headers-region > .tab { -fx-background-color: #10224A; }
+.tema-oscuro .tab-pane > .tab-header-area > .headers-region > .tab:hover { -fx-background-color: #1A3266; }
+.tema-oscuro .tab-pane > .tab-header-area > .headers-region > .tab .tab-label { -fx-text-fill: #B9CCEB; }
+.tema-oscuro .tab-pane > .tab-header-area > .headers-region > .tab:selected { -fx-background-color: #1565D8; }
+.tema-oscuro .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label { -fx-text-fill: #FFFFFF; }
+
+/* ---------- Barras de desplazamiento delgadas y redondas (sin flechas grises) ---------- */
+.scroll-bar { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-bar:vertical { -fx-pref-width: 10px; }
+.scroll-bar:horizontal { -fx-pref-height: 10px; }
+.scroll-bar > .track, .scroll-bar > .track-background { -fx-background-color: transparent; -fx-border-color: transparent; }
+.scroll-bar > .thumb { -fx-background-color: #C2DCFD; -fx-background-insets: 2px; -fx-background-radius: 8px; }
+.scroll-bar > .thumb:hover { -fx-background-color: #7EA9E0; }
+.scroll-bar > .thumb:pressed { -fx-background-color: #4C8DF6; }
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar > .increment-button > .increment-arrow, .scroll-bar > .decrement-button > .decrement-arrow { -fx-shape: " "; -fx-padding: 0; }
+.scroll-pane > .corner, .table-view > .corner, .list-view > .corner { -fx-background-color: transparent; }
+.tema-oscuro .scroll-bar > .thumb { -fx-background-color: #34507F; }
+.tema-oscuro .scroll-bar > .thumb:hover { -fx-background-color: #4C6FA8; }
+
+/* ---------- Tooltips: globo marino con esquinas redondas ---------- */
+.tooltip {
+    -fx-background-color: #0F2054; -fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: 600;
+    -fx-background-radius: 8px; -fx-padding: 7px 11px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 32, 84, 0.28), 14, 0, 0, 4);
+}
+
+/* ---------- Menús (clic derecho) y listas desplegables ---------- */
+.context-menu, .combo-box-popup > .list-view {
+    -fx-background-color: #FFFFFF; -fx-background-radius: 12px; -fx-background-insets: 0;
+    -fx-border-color: rgba(0, 74, 173, 0.14); -fx-border-radius: 12px; -fx-padding: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 74, 173, 0.18), 22, 0, 0, 8);
+}
+.context-menu .menu-item { -fx-background-radius: 8px; -fx-padding: 8px 14px; }
+.context-menu .menu-item .label { -fx-text-fill: #0F2054; -fx-font-size: 14px; }
+.context-menu .menu-item:focused { -fx-background-color: #E3EDFC; }
+.context-menu .menu-item:focused .label { -fx-text-fill: #004AAD; }
+.context-menu .separator .line { -fx-border-color: #E3EDFC transparent transparent transparent; }
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell { -fx-background-radius: 8px; -fx-padding: 8px 12px; -fx-text-fill: #0F2054; }
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover { -fx-background-color: #E3EDFC; }
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:selected { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; }
+
+/* ---------- Casillas y opciones: azul de la marca al marcarse ---------- */
+.check-box > .box {
+    -fx-background-color: #FFFFFF; -fx-background-radius: 6px; -fx-background-insets: 0;
+    -fx-border-color: #7EA9E0; -fx-border-width: 1.5px; -fx-border-radius: 6px; -fx-padding: 3px; -fx-cursor: hand;
+}
+.check-box:hover > .box { -fx-border-color: #1565D8; }
+.check-box:selected > .box { -fx-background-color: #004AAD; -fx-border-color: #004AAD; }
+.check-box:selected > .box > .mark { -fx-background-color: #FFFFFF; }
+.check-box:focused > .box { -fx-effect: dropshadow(gaussian, rgba(21, 101, 216, 0.35), 6, 0.5, 0, 0); }
+.radio-button > .radio {
+    -fx-background-color: #FFFFFF; -fx-background-radius: 999px; -fx-background-insets: 0;
+    -fx-border-color: #7EA9E0; -fx-border-width: 1.5px; -fx-border-radius: 999px; -fx-padding: 4px;
+}
+.radio-button:selected > .radio { -fx-border-color: #004AAD; }
+.radio-button:selected > .radio > .dot { -fx-background-color: #004AAD; -fx-background-radius: 999px; }
+.tema-oscuro .check-box > .box, .tema-oscuro .radio-button > .radio { -fx-background-color: #10224A; -fx-border-color: #4C6FA8; }
+.tema-oscuro .check-box:selected > .box { -fx-background-color: #1565D8; -fx-border-color: #1565D8; }
+
+/* ---------- Barras de progreso y deslizadores ---------- */
+.progress-bar > .track { -fx-background-color: #E3EDFC; -fx-background-radius: 999px; -fx-background-insets: 0; }
+.progress-bar > .bar {
+    -fx-background-color: linear-gradient(to right, #004AAD, #1565D8);
+    -fx-background-radius: 999px; -fx-background-insets: 0; -fx-padding: 4px;
+}
+.progress-indicator { -fx-progress-color: #004AAD; }
+.slider > .track { -fx-background-color: #C2DCFD; -fx-background-radius: 999px; -fx-background-insets: 0; -fx-padding: 3px; }
+.slider > .thumb {
+    -fx-background-color: #004AAD, #FFFFFF; -fx-background-insets: 0, 3px; -fx-background-radius: 999px;
+    -fx-padding: 9px; -fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(21, 101, 216, 0.35), 8, 0, 0, 2);
+}
+.slider > .thumb:hover, .slider > .thumb:pressed { -fx-background-color: #023A85, #FFFFFF; }
+.tema-oscuro .progress-bar > .track, .tema-oscuro .slider > .track { -fx-background-color: #1A3266; }
+
+/* ---------- Divisor entre paneles (SplitPane): línea suave en vez de barra gris ---------- */
+.split-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.split-pane > .split-pane-divider { -fx-background-color: transparent, #E3EDFC; -fx-background-insets: 0, 0 4px 0 4px; -fx-padding: 0 5px 0 5px; }
+.tema-oscuro .split-pane > .split-pane-divider { -fx-background-color: transparent, #1A3266; }
+
+/* ---------- Calendario del selector de fecha ---------- */
+.date-picker-popup {
+    -fx-background-color: #FFFFFF; -fx-background-radius: 14px; -fx-border-color: rgba(0, 74, 173, 0.14);
+    -fx-border-radius: 14px; -fx-padding: 6px; -fx-effect: dropshadow(gaussian, rgba(0, 74, 173, 0.18), 22, 0, 0, 8);
+}
+.date-picker-popup > .month-year-pane { -fx-background-color: #F2F7FF; -fx-background-radius: 10px; -fx-padding: 8px; }
+.date-picker-popup > .month-year-pane .label { -fx-text-fill: #0F2054; -fx-font-weight: 700; }
+.date-picker-popup > .month-year-pane .button { -fx-background-color: transparent; -fx-padding: 4px 8px; }
+.date-picker-popup > .month-year-pane .button:hover { -fx-background-color: #E3EDFC; }
+.date-picker-popup .left-arrow, .date-picker-popup .right-arrow { -fx-background-color: #004AAD; }
+.date-picker-popup > .calendar-grid { -fx-background-color: transparent; -fx-padding: 6px; }
+.date-picker-popup .day-name-cell { -fx-text-fill: #4A5578; -fx-font-weight: 700; }
+.date-picker-popup .date-cell { -fx-background-color: transparent; -fx-background-radius: 8px; -fx-text-fill: #0F2054; -fx-padding: 6px; }
+.date-picker-popup .date-cell:hover { -fx-background-color: #E3EDFC; }
+.date-picker-popup .today { -fx-border-color: #7EA9E0; -fx-border-radius: 8px; }
+.date-picker-popup .selected { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; }
+.date-picker-popup .previous-month, .date-picker-popup .next-month { -fx-text-fill: #A0AEC8; }
+
+/* ---------- Tablas: sin el bloque gris a la derecha del encabezado ---------- */
+.table-view .column-header-background > .filler { -fx-background-color: transparent; -fx-border-color: transparent; }
+.table-view .column-header-background > .show-hide-columns-button { -fx-background-color: transparent; }
+.table-row-cell:hover { -fx-background-color: #F2F7FF; }
+.tema-oscuro .table-row-cell:hover { -fx-background-color: #1A3266; }
+
+/* ---------- Filas vacías de las tablas: sin cuadrícula gris (como las tablas del portal) ---------- */
+.table-row-cell:empty, .table-row-cell:empty:hover { -fx-background-color: transparent; -fx-border-color: transparent; }
+.table-row-cell:empty > .table-cell { -fx-border-color: transparent; }
+.list-cell:empty, .list-cell:empty:hover { -fx-background-color: transparent; }
+/* Fila seleccionada: fondo azul de la marca con texto blanco en TODAS sus celdas
+   (la regla .table-cell pone texto marino y sobre azul no se leía). */
+.table-row-cell:filled:selected > .table-cell { -fx-text-fill: #FFFFFF; }
+
+/* Avatar de la ficha del paciente: círculo con sus iniciales (como los avatares del portal). */
+.avatar-ficha {
+    -fx-background-color: linear-gradient(to bottom right, #004AAD 0%, #1565D8 100%);
+    -fx-background-radius: 999px; -fx-text-fill: #FFFFFF; -fx-font-size: 22px; -fx-font-weight: 800;
+    -fx-effect: dropshadow(gaussian, rgba(21, 101, 216, 0.30), 14, 0, 0, 4);
+}
+
+/* Menú lateral: el foco del teclado ya no dibuja un marco azul (parecía una segunda opción
+   seleccionada); se nota con un fondo apenas más claro. */
+.boton-menu:focused, .boton-salir:focused { -fx-border-color: transparent; -fx-border-width: 0; }
+.boton-menu:focused:hover { -fx-border-color: transparent; }

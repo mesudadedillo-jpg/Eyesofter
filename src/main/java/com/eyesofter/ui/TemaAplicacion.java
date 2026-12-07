@@ -19,6 +19,10 @@ public final class TemaAplicacion {
         AppConfig.TEMA_OSCURO = oscuro;
         if (cambio) AppConfig.guardar();
         if (scene == null || scene.getRoot() == null) return;
+        // Hoja de estilos también en la ventana completa: así lo que se agrega fuera de una
+        // pantalla FXML (avisos, botones ← →, notificaciones flotantes) también se ve con estilo.
+        var hoja = TemaAplicacion.class.getResource("/css/estilos.css");
+        if (hoja != null && !scene.getStylesheets().contains(hoja.toExternalForm())) scene.getStylesheets().add(hoja.toExternalForm());
         var clases = scene.getRoot().getStyleClass();
         if (oscuro && !clases.contains("tema-oscuro")) clases.add("tema-oscuro");
         if (!oscuro) clases.remove("tema-oscuro");

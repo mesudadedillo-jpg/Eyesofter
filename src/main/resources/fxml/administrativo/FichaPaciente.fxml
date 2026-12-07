@@ -15,7 +15,7 @@
         <Button text="← Volver al directorio" onAction="#volver" styleClass="boton-enlace"/>
         <HBox spacing="20" VBox.vgrow="ALWAYS">
             <VBox prefWidth="320" spacing="14" styleClass="tarjeta-admin">
-                <Label text="◯" styleClass="icono-exito"/>
+                <Label fx:id="lblIniciales" text="··" styleClass="avatar-ficha" minWidth="64" minHeight="64" prefWidth="64" prefHeight="64" alignment="CENTER"/>
                 <Label fx:id="lblNombre" text="Paciente" styleClass="titulo-admin"/>
                 <Label fx:id="lblFolio" text="P-0000" styleClass="etiqueta-subtitulo"/>
                 <Label text="Datos de contacto" styleClass="subtitulo-seccion"/>

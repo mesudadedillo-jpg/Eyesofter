@@ -18,6 +18,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -29,6 +30,14 @@ import javafx.scene.layout.VBox;
  */
 final class TarjetaConexionSuite {
     private TarjetaConexionSuite() { }
+
+    /** Etiqueta de un campo; minWidth = su ancho natural para que la columna no la aplaste. */
+    private static Label etiquetaCampo(String texto) {
+        Label etiqueta = new Label(texto);
+        etiqueta.getStyleClass().add("etiqueta-kpi");
+        etiqueta.setMinWidth(Region.USE_PREF_SIZE);
+        return etiqueta;
+    }
 
     static VBox crear() {
         Label titulo = new Label("Conexión con EYESOFTER Suite");
@@ -47,8 +56,11 @@ final class TarjetaConexionSuite {
         GridPane campos = new GridPane();
         campos.setHgap(12);
         campos.setVgap(10);
-        campos.addRow(0, new Label("Dirección del servidor"), url);
-        campos.addRow(1, new Label("Nombre de este equipo"), equipo);
+        // Mismo estilo que el resto de Configuración: etiqueta pequeña en mayúsculas y campo redondeado.
+        url.getStyleClass().add("campo-texto");
+        equipo.getStyleClass().add("campo-texto");
+        campos.addRow(0, etiquetaCampo("Dirección del servidor"), url);
+        campos.addRow(1, etiquetaCampo("Nombre de este equipo"), equipo);
         GridPane.setHgrow(url, Priority.ALWAYS);
         GridPane.setHgrow(equipo, Priority.ALWAYS);
 

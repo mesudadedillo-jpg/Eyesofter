@@ -51,6 +51,18 @@ public final class InteraccionTablas {
         if (tabla.getProperties().containsKey(MARCA_TABLA)) return;
         tabla.getProperties().put(MARCA_TABLA, Boolean.TRUE);
 
+        // Las columnas ocupan todo el ancho de la tabla, como en el portal web. Antes quedaba un
+        // bloque gris vacío a la derecha del encabezado y títulos cortados ("ESTADO AC…").
+        // Si una tabla no cabe, el texto cortado se ve completo al pasar el mouse, y con clic
+        // derecho → «Ajustar columnas al ancho» se puede volver al modo anterior.
+        tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        // Tabla vacía: en lugar del texto de JavaFX ("Tabla sin contenido") un aviso discreto.
+        if (tabla.getPlaceholder() == null) {
+            javafx.scene.control.Label vacio = new javafx.scene.control.Label("Sin registros por ahora.");
+            vacio.getStyleClass().add("etiqueta-subtitulo");
+            tabla.setPlaceholder(vacio);
+        }
+
         tabla.addEventFilter(ContextMenuEvent.CONTEXT_MENU_REQUESTED, evento -> prepararMenu(tabla, evento));
         tabla.addEventHandler(KeyEvent.KEY_PRESSED, evento -> {
             if (evento.isShortcutDown() && evento.getCode() == KeyCode.C) {

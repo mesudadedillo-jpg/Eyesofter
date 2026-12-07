@@ -108,6 +108,11 @@ public final class AvisoEnVentana {
         // ---------- Fondo oscurecido que cubre toda la ventana ----------
         fondo.getChildren().add(tarjeta);
         fondo.getStyleClass().add("aviso-fondo");
+        // La hoja de estilos va en cada pantalla (FXML), no en la raíz de la ventana. Como el aviso
+        // se cuelga de la raíz, sin esta línea salía "sin estilo": texto encimado sobre la pantalla
+        // y botones grises de Windows.
+        var hoja = AvisoEnVentana.class.getResource("/css/estilos.css");
+        if (hoja != null) fondo.getStylesheets().add(hoja.toExternalForm());
         fondo.setManaged(false);   // no altera el acomodo de la pantalla de abajo
         Runnable ajustar = () -> fondo.resizeRelocate(0, 0, escena.getWidth(), escena.getHeight());
         ajustar.run();
@@ -143,6 +148,7 @@ public final class AvisoEnVentana {
         Node focoAnterior = escena.getFocusOwner();
         raiz.getChildren().add(fondo);
         if (principal != null) principal.requestFocus();
+        animarEntrada(fondo, tarjeta);
 
         Platform.enterNestedEventLoop(llaveBucle);   // aquí se espera a que se presione un botón
 
@@ -162,6 +168,28 @@ public final class AvisoEnVentana {
         // Los formularios (Dialog) son ventanas pequeñas: ahí se deja la ventana clásica.
         if (!(raiz instanceof Pane pane) || raiz instanceof DialogPane) return null;
         return pane;
+    }
+
+    /**
+     * Entrada como la de los modales del portal web: el fondo se oscurece poco a poco y la
+     * tarjeta aparece subiendo un poco y creciendo del 96 % al 100 % (180 ms, sin rebote).
+     */
+    private static void animarEntrada(Node fondo, Node tarjeta) {
+        javafx.util.Duration t = javafx.util.Duration.millis(180);
+        fondo.setOpacity(0);
+        tarjeta.setScaleX(0.96);
+        tarjeta.setScaleY(0.96);
+        tarjeta.setTranslateY(8);
+        javafx.animation.FadeTransition fade = new javafx.animation.FadeTransition(t, fondo);
+        fade.setToValue(1);
+        javafx.animation.ScaleTransition escala = new javafx.animation.ScaleTransition(t, tarjeta);
+        escala.setToX(1);
+        escala.setToY(1);
+        javafx.animation.TranslateTransition subir = new javafx.animation.TranslateTransition(t, tarjeta);
+        subir.setToY(0);
+        javafx.animation.ParallelTransition todo = new javafx.animation.ParallelTransition(fade, escala, subir);
+        todo.setInterpolator(javafx.animation.Interpolator.EASE_OUT);
+        todo.play();
     }
 
     private static boolean dentroDe(Object objetivo, Node contenedor) {
