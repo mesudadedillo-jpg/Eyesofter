@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <VBox spacing="18" styleClass="pagina-admin" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.eyesofter.ui.ControladorGruposAdministrativo"><padding><Insets top="28" right="32" bottom="32" left="32"/></padding><children>
     <HBox alignment="CENTER_LEFT" spacing="10"><children>
-        <VBox spacing="4"><children><Label text="Grupos escolares" styleClass="titulo-admin"/><Label text="Registre cada grupo e inscriba a sus pacientes. Al cerrar el ciclo, el grupo pasa de año con todos ellos." styleClass="subtitulo-admin" wrapText="true"/></children></VBox>
+        <VBox spacing="4"><children><Label text="Grupos escolares" styleClass="titulo-admin"/><Label text="Grupos de ESTE equipo: registre cada grupo e inscriba a sus pacientes. Al cerrar el ciclo, el grupo pasa de año con todos ellos. Los grupos del portal web se ven en «Portal en vivo»." styleClass="subtitulo-admin" wrapText="true"/></children></VBox>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="btnPasarTodos" text="⇪ Pasar de año a todos" onAction="#pasarTodos" styleClass="boton-secundario"/>
         <Button text="+ Nuevo grupo" onAction="#nuevoGrupo" styleClass="boton-primario"/>
