@@ -51,7 +51,7 @@ public class ControladorBienvenidaPaciente {
             stage.setTitle("EYESOFTER · Instrucciones para la persona paciente");
             stage.setScene(new Scene(PantallaAdaptable.envolver(root, true)));
 
-            ModoKiosco.aplicar(stage);
+            VentanaPrincipal.aplicar(stage);
 
             // NUEVO EFECTO: Transición de entrada (Fade-In) para toda la ventana
             FadeTransition fade = new FadeTransition(Duration.millis(1200), root);

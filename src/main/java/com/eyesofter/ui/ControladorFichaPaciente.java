@@ -100,7 +100,7 @@ public class ControladorFichaPaciente {
         pane.setMinWidth(420);
         pane.setMinHeight(Region.USE_PREF_SIZE);
 
-        dialogoModo.showAndWait().ifPresent(resultado -> {
+        AvisoEnVentana.mostrar(dialogoModo).ifPresent(resultado -> {
             if (resultado == btnCancelar) return;
 
             SesionEvaluacion.ModoEvaluacion modoElegido = (resultado == btnAutonoma)
@@ -258,6 +258,6 @@ public class ControladorFichaPaciente {
     private void aviso(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo, mensaje, ButtonType.OK);
         alerta.setHeaderText(titulo);
-        alerta.showAndWait();
+        AvisoEnVentana.mostrar(alerta);
     }
 }

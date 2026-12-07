@@ -24,8 +24,9 @@ public class ControladorConfiguracionAdministrativo implements VistaAdministrati
     @FXML private void initialize() {
         // Conexión con el portal: va después de la tarjeta de cuenta.
         if (contenedorTarjetas != null) contenedorTarjetas.getChildren().add(Math.min(2, contenedorTarjetas.getChildren().size()), TarjetaConexionSuite.crear());
-        // Conexión directa a la base PostgreSQL del portal: justo después de la tarjeta anterior.
-        if (contenedorTarjetas != null) contenedorTarjetas.getChildren().add(Math.min(3, contenedorTarjetas.getChildren().size()), TarjetaBaseDatosSuite.crear());
+        // La tarjeta de conexión directa a PostgreSQL (TarjetaBaseDatosSuite) ya no se muestra:
+        // los alumnos y grupos llegan por la API con la sesión (DescargaPortal), sin capturar la
+        // contraseña de la base en cada equipo. La clase se conserva por si se necesita después.
         usuarioActivo = ConfiguracionUsuarios.obtenerUsuarioPrincipal();
         lblUsuario.setText(usuarioActivo);
         // Windows puede tardar (o bloquearse) al consultar un controlador de audio.
@@ -166,7 +167,7 @@ public class ControladorConfiguracionAdministrativo implements VistaAdministrati
         if (lblTemaResumen != null) lblTemaResumen.setText(oscuro ? "Modo oscuro activo · texto y controles adaptados · guardado automáticamente" : "Modo claro activo · se guarda automáticamente");
     }
 
-    private void aviso(Alert.AlertType tipo, String titulo, String mensaje) { Alert alerta = new Alert(tipo, mensaje, ButtonType.OK); alerta.setHeaderText(titulo); preparar(alerta); alerta.showAndWait(); }
+    private void aviso(Alert.AlertType tipo, String titulo, String mensaje) { Alert alerta = new Alert(tipo, mensaje, ButtonType.OK); alerta.setHeaderText(titulo); preparar(alerta); AvisoEnVentana.mostrar(alerta); }
 
     private void preparar(Dialog<?> dialogo) {
         dialogo.setResizable(true);

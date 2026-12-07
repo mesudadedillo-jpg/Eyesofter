@@ -37,12 +37,11 @@ public class MainApp extends Application {
 
         cargarFuentes();
 
-        // --- MODO KIOSCO: 100% Full Screen, Indecorado e Inminimizable ---
-        primaryStage.initStyle(javafx.stage.StageStyle.UNDECORATED); // Elimina la barra de Windows (minimizar, maximizar, cerrar)
-        primaryStage.setAlwaysOnTop(true); // Auto-impuesto: Siempre por encima de otras aplicaciones
-        primaryStage.setFullScreen(true); // Ocupa el 100% de la pantalla
-        primaryStage.setFullScreenExitHint(""); // Oculta el mensaje molesto de "Presione ESC para salir"
-        primaryStage.setFullScreenExitKeyCombination(javafx.scene.input.KeyCombination.NO_MATCH); // Esc no saca de pantalla completa
+        // --- Ventana normal de Windows ---
+        // Se deja el estilo por defecto (DECORATED): barra de título con los botones
+        // minimizar, maximizar/restaurar y cerrar. Antes era UNDECORATED + pantalla completa
+        // + siempre encima (modo kiosco). VentanaPrincipal la maximiza y hace que la X pida confirmación.
+        primaryStage.setTitle("EYESOFTER");
 
         // Llamamos a tu ControladorSplash para que use esta ventana configurada
         ControladorSplash.mostrarVentana(primaryStage);

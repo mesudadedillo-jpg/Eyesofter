@@ -76,6 +76,16 @@ public class ControladorGruposAdministrativo implements VistaAdministrativa {
         });
 
         cargar();
+
+        // Datos del portal: se piden al abrir la pantalla y, cada vez que llega algo nuevo
+        // (lo revisa DescargaPortal cada 15 s), la tabla se vuelve a cargar sola.
+        // Cuando la pantalla ya no está en la ventana, el aviso se da de baja a sí mismo.
+        Runnable[] quitar = new Runnable[1];
+        quitar[0] = com.eyesofter.sincronizacion.DescargaPortal.alCambiar(() -> javafx.application.Platform.runLater(() -> {
+            if (tablaGrupos.getScene() == null) { quitar[0].run(); return; }
+            cargar();
+        }));
+        com.eyesofter.sincronizacion.DescargaPortal.pedirAhora();
     }
 
     @Override public void setPanelAdministrativo(ControladorPanelAdministrativo panel) { this.panel = panel; }
@@ -374,12 +384,12 @@ public class ControladorGruposAdministrativo implements VistaAdministrativa {
     private boolean confirmar(String titulo, String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, mensaje, ButtonType.CANCEL, ButtonType.OK);
         alerta.setHeaderText(titulo);
-        return alerta.showAndWait().filter(r -> r == ButtonType.OK).isPresent();
+        return AvisoEnVentana.mostrar(alerta).filter(r -> r == ButtonType.OK).isPresent();
     }
 
     private void aviso(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo, mensaje, ButtonType.OK);
         alerta.setHeaderText(titulo);
-        alerta.showAndWait();
+        AvisoEnVentana.mostrar(alerta);
     }
 }

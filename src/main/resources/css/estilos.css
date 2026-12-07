@@ -782,3 +782,37 @@
     -fx-background-color: #0F2054; -fx-text-fill: #FFFFFF; -fx-background-radius: 12px; -fx-padding: 12px 18px;
     -fx-font-family: "Montserrat"; -fx-font-size: 13px; -fx-effect: dropshadow(gaussian, rgba(15, 32, 84, 0.30), 24, 0, 0, 8);
 }
+
+/* --- AVISOS DENTRO DE LA VENTANA (AvisoEnVentana.java) ---
+   Reemplazan a las ventanas emergentes de Windows: tarjeta compacta centrada
+   sobre la pantalla actual, con el fondo oscurecido. */
+.aviso-fondo { -fx-background-color: rgba(8, 20, 48, 0.45); -fx-padding: 24px; }
+.aviso-tarjeta {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16px;
+    -fx-border-color: #E0E9F5;
+    -fx-border-radius: 16px;
+    -fx-padding: 24px 26px 20px 26px;
+    -fx-effect: dropshadow(gaussian, rgba(8, 20, 48, 0.28), 32, 0.15, 0, 10);
+}
+.aviso-titulo { -fx-text-fill: #0F2054; -fx-font-size: 18px; -fx-font-weight: 800; }
+.aviso-mensaje { -fx-text-fill: #33406B; -fx-font-size: 15px; -fx-line-spacing: 2px; }
+.aviso-icono {
+    -fx-min-width: 40px; -fx-min-height: 40px; -fx-max-width: 40px; -fx-max-height: 40px;
+    -fx-alignment: center; -fx-background-radius: 20px;
+    -fx-font-size: 19px; -fx-font-weight: 900;
+}
+.aviso-icono-information, .aviso-icono-confirmation, .aviso-icono-none { -fx-background-color: #E3EDFC; -fx-text-fill: #004AAD; }
+.aviso-icono-warning { -fx-background-color: #FFF1D6; -fx-text-fill: #B96F00; }
+.aviso-icono-error { -fx-background-color: #FDE3E1; -fx-text-fill: #B42318; }
+.aviso-boton-principal, .aviso-boton-secundario { -fx-min-width: 104px; -fx-min-height: 40px; -fx-font-size: 15px; -fx-font-weight: 700; -fx-background-radius: 10px; -fx-border-radius: 10px; -fx-cursor: hand; }
+.aviso-boton-principal { -fx-background-color: #004AAD; -fx-text-fill: #FFFFFF; }
+.aviso-boton-principal:hover { -fx-background-color: #003A8A; }
+.aviso-boton-secundario { -fx-background-color: #FFFFFF; -fx-text-fill: #0F2054; -fx-border-color: #C7D7ED; -fx-border-width: 1.2px; }
+.aviso-boton-secundario:hover { -fx-background-color: #E3EDFC; }
+.aviso-boton-principal:focused, .aviso-boton-secundario:focused { -fx-border-color: #7EA9E0; -fx-border-width: 2px; }
+.tema-oscuro .aviso-tarjeta { -fx-background-color: #10224A; -fx-border-color: #34507F; }
+.tema-oscuro .aviso-titulo { -fx-text-fill: #E3EDFC; }
+.tema-oscuro .aviso-mensaje { -fx-text-fill: #B9CCEB; }
+.tema-oscuro .aviso-boton-secundario { -fx-background-color: #10224A; -fx-text-fill: #E3EDFC; -fx-border-color: #34507F; }
+.tema-oscuro .aviso-boton-secundario:hover { -fx-background-color: #1A3266; }

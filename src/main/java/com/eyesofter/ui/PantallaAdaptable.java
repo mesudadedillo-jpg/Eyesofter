@@ -24,10 +24,13 @@ import java.util.prefs.Preferences;
  * Contenedor "responsivo" para las pantallas administrativas y de formularios.
  *
  * <ul>
- *   <li><b>Escala automática</b>: la interfaz se diseñó para ~1600×940. En pantallas más
- *       chicas (laptops, Windows al 125/150 %) todo se reduce proporcionalmente en lugar de
- *       quedar cortado.</li>
- *   <li><b>Scroll</b>: si aun reducida no cabe, aparece una barra de desplazamiento.</li>
+ *   <li><b>Escala automática</b>: solo en pantallas realmente angostas (menos de
+ *       {@value #ANCHO_MINIMO_SIN_ESCALA} px lógicos de ancho) se reduce todo
+ *       proporcionalmente. Antes se reducía también por el alto (diseño de 1600×940), y en
+ *       laptops con Windows al 125 % la interfaz quedaba al ~84 %: el texto escalado así se
+ *       ve borroso. Ahora, en tamaño normal se dibuja a escala 1 (texto nítido) y lo que no
+ *       quepa a lo alto se resuelve con scroll.</li>
+ *   <li><b>Scroll</b>: si no cabe, aparece una barra de desplazamiento.</li>
  *   <li><b>Zoom del usuario</b>: Ctrl + / Ctrl − / Ctrl 0 y Ctrl + rueda del mouse. Se
  *       recuerda entre sesiones.</li>
  * </ul>
@@ -37,8 +40,8 @@ import java.util.prefs.Preferences;
  */
 public final class PantallaAdaptable extends Region {
 
-    private static final double ANCHO_DISENO = 1600;
-    private static final double ALTO_DISENO = 940;
+    /** Por debajo de este ancho (px lógicos) la interfaz se reduce para no quedar cortada. */
+    private static final double ANCHO_MINIMO_SIN_ESCALA = 1200;
     private static final double ESCALA_AUTO_MINIMA = 0.62;
     private static final double ZOOM_MIN = 0.5;
     private static final double ZOOM_MAX = 1.6;
@@ -105,9 +108,12 @@ public final class PantallaAdaptable extends Region {
 
     private static double escalaPara(double ancho, double alto) {
         if (ancho <= 0 || alto <= 0) return 1;
-        double automatica = Math.min(1.0, Math.min(ancho / ANCHO_DISENO, alto / ALTO_DISENO));
+        // Solo el ancho decide la escala automática; el alto que falte se cubre con scroll.
+        double automatica = Math.min(1.0, ancho / ANCHO_MINIMO_SIN_ESCALA);
         automatica = Math.max(ESCALA_AUTO_MINIMA, automatica);
-        return Math.max(0.4, Math.min(2.0, automatica * ZOOM.get()));
+        double s = Math.max(0.4, Math.min(2.0, automatica * ZOOM.get()));
+        // Muy cerca de 1 se usa exactamente 1: cualquier escala fraccionaria emborrona el texto.
+        return Math.abs(s - 1.0) < 0.02 ? 1.0 : s;
     }
 
     // ----------------------------------------------------------------- zoom

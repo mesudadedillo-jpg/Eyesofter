@@ -259,7 +259,7 @@ public class ControladorAcceso implements ControladorDeVista {
         if (!ConfiguracionUsuarios.conservaCredencialesIniciales()) return;
         Alert aviso = new Alert(Alert.AlertType.INFORMATION, "Cuenta inicial: root\nContraseña inicial: root\n\nAl entrar por primera vez se le pedirá cambiarla. Las contraseñas se guardan cifradas (hash) en el equipo.", ButtonType.OK);
         aviso.setHeaderText("Acceso inicial de EyeSofter");
-        aviso.showAndWait();
+        AvisoEnVentana.mostrar(aviso);
     }
 
     /**
@@ -302,7 +302,7 @@ public class ControladorAcceso implements ControladorDeVista {
             Alert aviso = new Alert(creado ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR,
                     creado ? "Usuario local creado. Ya puede iniciar sesión." : "Completa usuario, contraseña, pregunta y respuesta. La contraseña debe tener al menos 8 caracteres con letras y números, y el usuario no debe existir.", ButtonType.OK);
             aviso.setHeaderText(creado ? "Cuenta registrada" : "No se pudo registrar la cuenta");
-            aviso.showAndWait();
+            AvisoEnVentana.mostrar(aviso);
         });
     }
 
@@ -320,7 +320,7 @@ public class ControladorAcceso implements ControladorDeVista {
                 nuevoDialogo.getDialogPane().setContent(campos); nuevoDialogo.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
                 nuevoDialogo.showAndWait().filter(r -> r == ButtonType.OK).ifPresent(r -> {
                     boolean correcta = nueva.getText().equals(confirmar.getText()) && ConfiguracionUsuarios.recuperarContrasena(usuario, respuesta, nueva.getText());
-                    Alert aviso = new Alert(correcta ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR, correcta ? "Contraseña actualizada. Ya puedes iniciar sesión." : "La respuesta no coincide o la contraseña no cumple el mínimo de 8 caracteres.", ButtonType.OK); aviso.setHeaderText(correcta ? "Recuperación completada" : "No se pudo recuperar"); aviso.showAndWait();
+                    Alert aviso = new Alert(correcta ? Alert.AlertType.INFORMATION : Alert.AlertType.ERROR, correcta ? "Contraseña actualizada. Ya puedes iniciar sesión." : "La respuesta no coincide o la contraseña no cumple el mínimo de 8 caracteres.", ButtonType.OK); aviso.setHeaderText(correcta ? "Recuperación completada" : "No se pudo recuperar"); AvisoEnVentana.mostrar(aviso);
                 });
             });
         });

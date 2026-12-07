@@ -55,7 +55,7 @@ public final class Navegador {
                 TemaAplicacion.aplicar(stage.getScene());
                 // Botones que crecen al pasar el mouse y se hunden al presionar (como la web).
                 Animaciones.instalarEn(stage.getScene());
-                ModoKiosco.aplicar(stage);
+                VentanaPrincipal.aplicar(stage);
                 instalarAtajo(stage);
                 stage.show();
             } else {

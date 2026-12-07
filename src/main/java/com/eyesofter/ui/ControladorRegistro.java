@@ -56,7 +56,7 @@ public class ControladorRegistro {
             stage.setTitle("EYESOFTER · Registro de paciente");
             stage.setScene(new Scene(PantallaAdaptable.envolver(root, true)));
 
-            ModoKiosco.aplicar(stage);
+            VentanaPrincipal.aplicar(stage);
 
             stage.show();
         } catch (Exception e) {
@@ -322,6 +322,6 @@ public class ControladorRegistro {
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
-        alert.showAndWait();
+        AvisoEnVentana.mostrar(alert);
     }
 }

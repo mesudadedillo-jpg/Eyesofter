@@ -136,7 +136,7 @@ public class ControladorPantallaTest {
         stagePrincipal.setScene(scene);
 
         // MODIFICACIÓN 3: Configuración de Kiosco (Evitar minimizar, maximizado fijo)
-        ModoKiosco.aplicar(stagePrincipal);
+        VentanaPrincipal.aplicar(stagePrincipal);
 
         stagePrincipal.show();
 
@@ -171,7 +171,7 @@ public class ControladorPantallaTest {
      */
     private void iniciarExamenPantallaCompleta() {
         // MODIFICACIÓN 4: Pantalla completa estricta (oculta la barra de tareas y bordes)
-        ModoKiosco.aplicar(stagePrincipal);
+        VentanaPrincipal.aplicar(stagePrincipal);
 
         VBox rootPantalla = new VBox(40);
         rootPantalla.setAlignment(Pos.CENTER);
@@ -283,7 +283,7 @@ public class ControladorPantallaTest {
             try { escenaFin.getStylesheets().add(ControladorPantallaTest.class.getResource("/css/estilos.css").toExternalForm()); } catch (Exception e) {}
 
             stagePrincipal.setScene(escenaFin);
-            ModoKiosco.aplicar(stagePrincipal);
+            VentanaPrincipal.aplicar(stagePrincipal);
         });
     }
 }

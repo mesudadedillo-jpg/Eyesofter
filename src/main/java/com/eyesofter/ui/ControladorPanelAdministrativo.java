@@ -143,7 +143,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
                 "¿Estás seguro de que deseas cerrar sesión?", ButtonType.CANCEL, ButtonType.OK);
         confirmacion.setHeaderText("Cerrar sesión");
-        confirmacion.showAndWait().filter(respuesta -> respuesta == ButtonType.OK)
+        AvisoEnVentana.mostrar(confirmacion).filter(respuesta -> respuesta == ButtonType.OK)
                 .ifPresent(respuesta -> {
                     ultimaSeccion = VISTA_INICIAL;
                     com.eyesofter.config.SesionPortal.cerrar();
@@ -336,7 +336,7 @@ public class ControladorPanelAdministrativo implements ControladorDeVista {
         String detalle = e.getCause() == null ? e.getMessage() : e.getCause().getMessage();
         Alert alerta = new Alert(Alert.AlertType.ERROR, "No fue posible abrir esta sección.\n" + (detalle == null ? "Sin detalle disponible." : detalle), ButtonType.OK);
         alerta.setHeaderText("Error al abrir " + vista);
-        alerta.showAndWait();
+        AvisoEnVentana.mostrar(alerta);
     }
 
     public void actualizarInformacionUsuario(String nuevoUsuario) {

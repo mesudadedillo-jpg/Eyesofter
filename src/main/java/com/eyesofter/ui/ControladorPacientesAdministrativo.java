@@ -63,6 +63,9 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         });
 
         cargar();
+        // Al abrir la pantalla se piden al portal los datos más recientes (llegan en segundos);
+        // la tabla se vuelve a leer de la base local cada 4 s, así que aparecen solos.
+        com.eyesofter.sincronizacion.DescargaPortal.pedirAhora();
         ActualizacionPeriodica.mientrasVisible(tablaPacientes, javafx.util.Duration.seconds(4), this::cargar);
     }
 
@@ -210,7 +213,7 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
         alert.setHeaderText("¿Eliminar al paciente " + paciente.nombre + "?");
         alert.setContentText("Esta acción eliminará su expediente completo, citas y evaluaciones asociadas.");
 
-        alert.showAndWait().filter(r -> r == ButtonType.OK).ifPresent(r -> {
+        AvisoEnVentana.mostrar(alert).filter(r -> r == ButtonType.OK).ifPresent(r -> {
             boolean eliminado = GestorBaseDatos.eliminarPaciente(paciente.curp);
             if (eliminado) {
                 aviso(Alert.AlertType.INFORMATION, "Eliminado", "El paciente ha sido eliminado del sistema.");
@@ -274,6 +277,6 @@ public class ControladorPacientesAdministrativo implements VistaAdministrativa {
     private void aviso(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo, mensaje, ButtonType.OK);
         alerta.setHeaderText(titulo);
-        alerta.showAndWait();
+        AvisoEnVentana.mostrar(alerta);
     }
 }

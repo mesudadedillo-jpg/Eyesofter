@@ -21,6 +21,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
     @FXML private TableColumn<GestorBaseDatos.EvaluacionInfo, String> colFolio, colFecha, colSnellen, colIshihara, colEstado;
     @FXML private HBox panelSeleccion;
     @FXML private VBox panelHistorial;
+    @FXML private VBox tarjetaBusqueda;
 
     private GestorBaseDatos.PacienteInfo pacienteSeleccionado;
 
@@ -64,8 +65,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
             return fila;
         });
 
-        panelSeleccion.setVisible(false); panelSeleccion.setManaged(false);
-        panelHistorial.setVisible(false); panelHistorial.setManaged(false);
+        mostrarHistorial(false);
         buscar();
     }
 
@@ -75,10 +75,26 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
         String filtroNombre = textoDe(txtFiltroNombre);
         String filtroGrado = textoDe(txtFiltroGrado);
         boolean vacio = (texto == null || texto.isBlank()) && filtroCurp.isBlank() && filtroNombre.isBlank() && filtroGrado.isBlank();
-        var coincidencias = vacio ? java.util.List.<GestorBaseDatos.PacienteInfo>of() : GestorBaseDatos.obtenerPacientes(texto, filtroCurp, filtroNombre, filtroGrado, "", "", "");
+        // Sin filtros se listan todos los pacientes (antes la lista quedaba vacía hasta escribir algo).
+        var coincidencias = GestorBaseDatos.obtenerPacientes(texto == null ? "" : texto, filtroCurp, filtroNombre, filtroGrado, "", "", "");
         listaCoincidencias.setItems(FXCollections.observableArrayList(coincidencias));
-        lblAyuda.setText(texto == null || texto.isBlank() ? "Selecciona un paciente para ver su historial de evaluaciones." :
-                coincidencias.isEmpty() ? "No se encontraron pacientes con esa búsqueda." : "Selecciona una coincidencia para abrir su historial.");
+        lblAyuda.setText(coincidencias.isEmpty()
+                ? (vacio ? "Todavía no hay pacientes registrados." : "No se encontraron pacientes con esa búsqueda.")
+                : (vacio ? coincidencias.size() + " pacientes · selecciona uno para ver su historial de evaluaciones."
+                         : coincidencias.size() + " coincidencias · selecciona una para abrir su historial."));
+    }
+
+    /**
+     * Reparte el alto de la pantalla:
+     * - sin paciente: la tarjeta de búsqueda y su lista ocupan todo el alto disponible;
+     * - con paciente: la búsqueda se compacta (lista de 108 px) y el historial ocupa el resto.
+     */
+    private void mostrarHistorial(boolean visible) {
+        panelSeleccion.setVisible(visible); panelSeleccion.setManaged(visible);
+        panelHistorial.setVisible(visible); panelHistorial.setManaged(visible);
+        VBox.setVgrow(tarjetaBusqueda, visible ? javafx.scene.layout.Priority.NEVER : javafx.scene.layout.Priority.ALWAYS);
+        VBox.setVgrow(listaCoincidencias, visible ? javafx.scene.layout.Priority.NEVER : javafx.scene.layout.Priority.ALWAYS);
+        listaCoincidencias.setMaxHeight(visible ? 108 : Double.MAX_VALUE);
     }
 
     private void seleccionarPaciente(GestorBaseDatos.PacienteInfo paciente) {
@@ -86,8 +102,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
         pacienteSeleccionado = paciente;
         lblSeleccion.setText(paciente.curp + " · " + paciente.nombre + " · " + valor(paciente.gradoGrupo));
         refrescarTabla();
-        panelSeleccion.setVisible(true); panelSeleccion.setManaged(true);
-        panelHistorial.setVisible(true); panelHistorial.setManaged(true);
+        mostrarHistorial(true);
     }
 
     private void refrescarTabla() {
@@ -100,7 +115,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
     private void confirmarEliminarEvaluacion(GestorBaseDatos.EvaluacionInfo eval) {
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar la evaluación EV-" + eval.idEvaluacion + "?", ButtonType.CANCEL, ButtonType.OK);
         alerta.setHeaderText("Confirmar eliminación de evaluación");
-        alerta.showAndWait().filter(r -> r == ButtonType.OK).ifPresent(r -> {
+        AvisoEnVentana.mostrar(alerta).filter(r -> r == ButtonType.OK).ifPresent(r -> {
             boolean exito = GestorBaseDatos.eliminarEvaluacion(eval.idEvaluacion);
             if (exito) {
                 mostrar("Evaluación eliminada", "El registro ha sido retirado.", Alert.AlertType.INFORMATION);
@@ -118,8 +133,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
         pacienteSeleccionado = null; txtBuscar.clear();
         limpiarCampo(txtFiltroCurp); limpiarCampo(txtFiltroNombre); limpiarCampo(txtFiltroGrado);
         listaCoincidencias.getSelectionModel().clearSelection(); tabla.getItems().clear();
-        panelSeleccion.setVisible(false); panelSeleccion.setManaged(false);
-        panelHistorial.setVisible(false); panelHistorial.setManaged(false);
+        mostrarHistorial(false);
     }
 
     private String textoDe(TextField campo) { return campo == null || campo.getText() == null ? "" : campo.getText(); }
@@ -143,7 +157,7 @@ public class ControladorHistorialAdministrativo implements VistaAdministrativa {
     private void mostrar(String titulo, String mensaje, Alert.AlertType tipo) {
         Alert alerta = new Alert(tipo, mensaje, ButtonType.OK);
         alerta.setHeaderText(titulo);
-        alerta.showAndWait();
+        AvisoEnVentana.mostrar(alerta);
     }
 
     @Override public void setPanelAdministrativo(ControladorPanelAdministrativo panel) { }

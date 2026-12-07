@@ -94,6 +94,6 @@ public final class VisorPdfWindow {
 
     private static void mostrarError(Stage owner, String titulo, String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje == null ? "Error desconocido" : mensaje, ButtonType.OK);
-        alerta.setHeaderText(titulo); if (owner != null) alerta.initOwner(owner); alerta.showAndWait();
+        alerta.setHeaderText(titulo); if (owner != null) alerta.initOwner(owner); AvisoEnVentana.mostrar(alerta);
     }
 }

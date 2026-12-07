@@ -250,7 +250,7 @@ public class ControladorDashboardAdministrativo implements VistaAdministrativa {
         pane.setMinWidth(420);
         pane.setMinHeight(Region.USE_PREF_SIZE);
 
-        dialogoModo.showAndWait().ifPresent(resultado -> {
+        AvisoEnVentana.mostrar(dialogoModo).ifPresent(resultado -> {
             if (resultado == btnCancelar) return;
             if (fila.cita != null) GestorBaseDatos.actualizarEstadoCita(fila.cita.idCita, "EN_EVALUACION");
 

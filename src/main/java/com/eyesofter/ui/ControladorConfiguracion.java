@@ -71,7 +71,7 @@ public class ControladorConfiguracion {
             Scene escena = new Scene(PantallaAdaptable.envolver(root, true));
             TemaAplicacion.aplicar(escena);
             stage.setScene(escena);
-            ModoKiosco.aplicar(stage);
+            VentanaPrincipal.aplicar(stage);
 
             stage.show();
         } catch (Exception e) {

@@ -15,7 +15,7 @@ final class CancelacionPrueba {
         Alert aviso = new Alert(Alert.AlertType.CONFIRMATION,
                 "La prueba actual se cancelará y no se guardará como terminada. ¿Deseas continuar?", ButtonType.CANCEL, ButtonType.OK);
         aviso.setHeaderText("Cancelar prueba");
-        aviso.showAndWait().filter(r -> r == ButtonType.OK).ifPresent(r -> {
+        AvisoEnVentana.mostrar(aviso).filter(r -> r == ButtonType.OK).ifPresent(r -> {
             if (alConfirmar != null) alConfirmar.run();
             GestorBaseDatos.obtenerCitasPaciente(SesionEvaluacion.getCurpPaciente()).stream()
                     .filter(c -> "EN_EVALUACION".equalsIgnoreCase(c.estado))

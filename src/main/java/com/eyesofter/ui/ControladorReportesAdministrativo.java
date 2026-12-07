@@ -122,6 +122,6 @@ public class ControladorReportesAdministrativo implements VistaAdministrativa {
             Path carpeta = destino.resolve("EYESOFTER").resolve("Expedientes"); Files.createDirectories(carpeta); Files.copy(archivo.toPath(), carpeta.resolve(archivo.getName()), StandardCopyOption.REPLACE_EXISTING); aviso(Alert.AlertType.INFORMATION, "Copia completada", "Guardado en EYESOFTER/Expedientes.");
         } catch (Exception e) { aviso(Alert.AlertType.ERROR, "No se pudo copiar", e.getMessage()); }
     }
-    private void aviso(Alert.AlertType tipo, String titulo, String mensaje) { Alert alerta = new Alert(tipo, mensaje, ButtonType.OK); alerta.setHeaderText(titulo); alerta.showAndWait(); }
+    private void aviso(Alert.AlertType tipo, String titulo, String mensaje) { Alert alerta = new Alert(tipo, mensaje, ButtonType.OK); alerta.setHeaderText(titulo); AvisoEnVentana.mostrar(alerta); }
     @Override public void setPanelAdministrativo(ControladorPanelAdministrativo panel) { }
 }
